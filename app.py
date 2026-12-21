@@ -90,35 +90,46 @@ def find_place(city):
         "timezone": place.get("timezone", "Unavailable")
     }
 
-def get_weather(latitude, longitude):
-    weather = get_json(WEATHER_URL, {
-        "latitude": latitude,
-        "longitude": longitude,
-        "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature,precipitation,weather_code",
-        "wind_speed_unit": "kmh",
-        "timezone": "auto"
-    })
+def get_weather(latitude, longitude, city_name=""):
+    # 1st try - Open-Meteo
+    try:
+        weather = get_json(WEATHER_URL, {
+            "latitude": latitude,
+            "longitude": longitude,
+            "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature,precipitation,weather_code",
+            "wind_speed_unit": "kmh",
+            "timezone": "auto"
+        })
+        current = weather.get("current", {})
+        temperature = current.get("temperature_2m")
+        if temperature is not None:
+            return {
+                "temperature": temperature,
+                "feels_like": current.get("apparent_temperature"),
+                "humidity": current.get("relative_humidity_2m"),
+                "wind": current.get("wind_speed_10m"),
+                "precipitation": current.get("precipitation"),
+                "weather_description": WEATHER_CODES.get(current.get("weather_code"), "Unknown"),
+                "timezone": weather.get("timezone", "Unavailable")
+            }
+    except Exception as e:
+        print(f"Open-Meteo failed, trying backup: {e}")
 
-    current = weather.get("current", {})
-
-    temperature = current.get("temperature_2m")
-    humidity = current.get("relative_humidity_2m")
-    wind = current.get("wind_speed_10m")
-
-    if temperature is None or humidity is None or wind is None:
-        raise ValueError("Weather values missing from API response")
-
-    code = current.get("weather_code")
-
-    return {
-        "temperature": temperature,
-        "feels_like": current.get("apparent_temperature"),
-        "humidity": humidity,
-        "wind": wind,
-        "precipitation": current.get("precipitation"),
-        "weather_description": WEATHER_CODES.get(code, "Unknown"),
-        "timezone": weather.get("timezone", "Unavailable")
-    }
+    # 2nd try - Backup API (wttr.in) - no key needed
+    try:
+        backup = get_json(f"https://wttr.in/{city_name}?format=j1", {})
+        cond = backup["current_condition"][0]
+        return {
+            "temperature": float(cond.get("temp_C")),
+            "feels_like": float(cond.get("FeelsLikeC")),
+            "humidity": float(cond.get("humidity")),
+            "wind": float(cond.get("windspeedKmph")),
+            "precipitation": float(cond.get("precipMM", 0)),
+            "weather_description": cond.get("weatherDesc", [{}])[0].get("value", "Unknown"),
+            "timezone": "Asia/Kolkata"
+        }
+    except Exception as e:
+        raise ValueError(f"Both weather APIs failed: {e}")
 
 def get_city_data(city):
     city = (city or "").strip()
@@ -165,7 +176,7 @@ def get_city_data(city):
 
         try:
             data.update(
-                get_weather(place["latitude"], place["longitude"])
+                get_weather(place["latitude"], place["longitude"], place["name"])
             )
         except (requests.RequestException, ValueError, TypeError) as error:
             data["weather_error"] = str(error)
