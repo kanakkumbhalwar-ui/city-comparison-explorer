@@ -1,4 +1,3 @@
-```python
 from flask import Flask, render_template, request
 import requests
 import time
@@ -40,9 +39,9 @@ WEATHER_CODES = {
     99: "Thunderstorm with heavy hail"
 }
 
-
 def get_json(url, params):
-    response = requests.get(url, params=params, timeout=30)
+    headers = {"User-Agent": "City-Comparison-Explorer/1.0"}
+    response = requests.get(url, params=params, timeout=30, headers=headers)
     response.raise_for_status()
     result = response.json()
 
@@ -50,7 +49,6 @@ def get_json(url, params):
         raise ValueError(result.get("reason", "API error"))
 
     return result
-
 
 def find_place(city):
     key = city.casefold()
@@ -92,7 +90,6 @@ def find_place(city):
         "timezone": place.get("timezone", "Unavailable")
     }
 
-
 def get_weather(latitude, longitude):
     weather = get_json(WEATHER_URL, {
         "latitude": latitude,
@@ -122,7 +119,6 @@ def get_weather(latitude, longitude):
         "weather_description": WEATHER_CODES.get(code, "Unknown"),
         "timezone": weather.get("timezone", "Unavailable")
     }
-
 
 def get_city_data(city):
     city = (city or "").strip()
@@ -199,13 +195,11 @@ def get_city_data(city):
         app.logger.exception("Processing error for %s", city)
         return None, "City information could not be processed."
 
-
 def number(value):
     try:
         return None if value is None else float(value)
     except (TypeError, ValueError):
         return None
-
 
 def make_comparison(city1, city2):
     rows = []
@@ -230,14 +224,13 @@ def make_comparison(city1, city2):
 
         rows.append({
             "parameter": label,
-            "city1": int(a) if population else round(a, 1),
-            "city2": int(b) if population else round(b, 1),
+            "city1_value": int(a) if population else round(a, 1),
+            "city2_value": int(b) if population else round(b, 1),
             "difference": int(abs(a-b)) if population else round(abs(a-b), 1),
             "unit": unit
         })
 
     return rows
-
 
 def make_insights(city1, city2):
     insights = []
@@ -274,11 +267,9 @@ def make_insights(city1, city2):
 
     return insights
 
-
 @app.route("/")
 def home():
     return render_template("index.html")
-
 
 @app.route("/compare", methods=["GET", "POST"])
 def compare():
@@ -332,7 +323,5 @@ def compare():
         insights=make_insights(city1, city2)
     )
 
-
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
-```
