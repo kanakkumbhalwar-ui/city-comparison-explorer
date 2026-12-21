@@ -6,26 +6,62 @@ import time
 app = Flask(__name__)
 
 CITY_CACHE = {}
-CACHE_DURATION = 600
+CACHE_DURATION = 300
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 
-# City population data: Census 2011, city proper figures.
-# Figures are not current population estimates.
-POPULATION_DATA = {
-    "mumbai": 12442373,
-    "pune": 3124458,
-    "nagpur": 2405665,
-    "nashik": 1486053,
-    "jaipur": 3046163,
-    "ahmedabad": 5570585,
-    "hyderabad": 6731790,
-    "chennai": 4646732,
-    "kolkata": 4496694,
-    "delhi": 11034555,
-    "bengaluru": 8443675,
-    "surat": 4462002
+# Approximate coordinates and Census 2011 population references.
+# Population figures are not current estimates.
+CITY_DATA = {
+    "mumbai": {
+        "latitude": 19.0760, "longitude": 72.8777,
+        "population": 12442373
+    },
+    "pune": {
+        "latitude": 18.5204, "longitude": 73.8567,
+        "population": 3124458
+    },
+    "nagpur": {
+        "latitude": 21.1458, "longitude": 79.0882,
+        "population": 2405665
+    },
+    "nashik": {
+        "latitude": 19.9975, "longitude": 73.7898,
+        "population": 1486053
+    },
+    "jaipur": {
+        "latitude": 26.9124, "longitude": 75.7873,
+        "population": 3046163
+    },
+    "ahmedabad": {
+        "latitude": 23.0225, "longitude": 72.5714,
+        "population": 5570585
+    },
+    "hyderabad": {
+        "latitude": 17.3850, "longitude": 78.4867,
+        "population": 6731790
+    },
+    "chennai": {
+        "latitude": 13.0827, "longitude": 80.2707,
+        "population": 4646732
+    },
+    "kolkata": {
+        "latitude": 22.5726, "longitude": 88.3639,
+        "population": 4496694
+    },
+    "delhi": {
+        "latitude": 28.6139, "longitude": 77.2090,
+        "population": 11034555
+    },
+    "bengaluru": {
+        "latitude": 12.9716, "longitude": 77.5946,
+        "population": 8443675
+    },
+    "surat": {
+        "latitude": 21.1702, "longitude": 72.8311,
+        "population": 4462002
+    }
 }
 
 WEATHER_CODES = {
@@ -64,106 +100,152 @@ def get_city_data(city):
         return cached["data"], None
 
     try:
-        geo = requests.get(
-            GEOCODING_URL,
-            params={
-                "name": city,
-                "count": 10,
-                "language": "en",
-                "format": "json"
-            },
-            timeout=15
-        )
-        geo.raise_for_status()
+        # Use saved coordinates for supported Indian cities.
+        local_city = CITY_DATA.get(key)
 
-        results = geo.json().get("results") or []
+        if local_city:
+            place = {
+                "name": city.title(),
+                "country": "India",
+                "country_code": "IN",
+                "latitude": local_city["latitude"],
+                "longitude": local_city["longitude"]
+            }
+            population = local_city["population"]
 
-        if not results:
-            app.logger.warning("City not found: %s", city)
-            return None, f"City not found: {city}. Check the spelling."
+        else:
+            # Search other cities through Open-Meteo geocoding.
+            geo = requests.get(
+                GEOCODING_URL,
+                params={
+                    "name": city,
+                    "count": 5,
+                    "language": "en",
+                    "format": "json"
+                },
+                timeout=12
+            )
+            geo.raise_for_status()
 
-        # Prefer a result matching the entered city name.
-        place = next(
-            (
-                item for item in results
-                if item.get("name", "").casefold() == city.casefold()
-            ),
-            results[0]
-        )
+            results = geo.json().get("results") or []
 
-        weather = requests.get(
-            WEATHER_URL,
-            params={
-                "latitude": place["latitude"],
-                "longitude": place["longitude"],
-                "current": (
-                    "temperature_2m,relative_humidity_2m,"
-                    "wind_speed_10m,apparent_temperature,"
-                    "precipitation,weather_code"
+            if not results:
+                return None, f"City not found: {city}. Check spelling."
+
+            place = next(
+                (
+                    item for item in results
+                    if item.get("name", "").casefold() == key
                 ),
-                "timezone": "auto",
-                "forecast_days": 5
-            },
-            timeout=20
-        )
-        weather.raise_for_status()
+                results[0]
+            )
+            population = CITY_DATA.get(
+                place.get("name", "").casefold(), {}
+            ).get("population")
 
-        weather_data = weather.json()
-        current = weather_data.get("current") or {}
-
-        if not current:
-            app.logger.warning("No current weather returned for %s", city)
-            return None, f"Weather data unavailable for {city}. Try again later."
-
-        code = current.get("weather_code")
-        resolved_name = place.get("name", city)
-
-        # Population is available only for cities in this reference dataset.
-        population = POPULATION_DATA.get(resolved_name.casefold())
-
+        # Basic city information is available even if weather fails.
         data = {
-            "name": resolved_name,
-            "city": resolved_name,
-            "country": place.get("country", ""),
-            "country_code": place.get("country_code", ""),
+            "name": place.get("name", city.title()),
+            "city": place.get("name", city.title()),
+            "country": place.get("country", "India"),
+            "country_code": place.get("country_code", "IN"),
             "latitude": place.get("latitude"),
             "longitude": place.get("longitude"),
-            "timezone": weather_data.get("timezone", "Unknown"),
-            "temperature": current.get("temperature_2m"),
-            "feels_like": current.get("apparent_temperature"),
-            "humidity": current.get("relative_humidity_2m"),
-            "wind": current.get("wind_speed_10m"),
-            "precipitation": current.get("precipitation"),
-            "weather_description": WEATHER_CODES.get(
-                code, "Weather information unavailable"
-            ),
+            "timezone": "Unavailable",
+            "temperature": None,
+            "feels_like": None,
+            "humidity": None,
+            "wind": None,
+            "precipitation": None,
+            "weather_description": "Weather temporarily unavailable",
             "population": population,
             "population_year": 2011 if population is not None else None
         }
 
-        CITY_CACHE[key] = {"time": now, "data": data}
+        # Fetch weather separately.
+        try:
+            weather = requests.get(
+                WEATHER_URL,
+                params={
+                    "latitude": place["latitude"],
+                    "longitude": place["longitude"],
+                    "current": (
+                        "temperature_2m,relative_humidity_2m,"
+                        "wind_speed_10m,apparent_temperature,"
+                        "precipitation,weather_code"
+                    ),
+                    "timezone": "auto"
+                },
+                timeout=15
+            )
+            weather.raise_for_status()
+
+            weather_data = weather.json()
+            current = weather_data.get("current") or {}
+
+            if current:
+                code = current.get("weather_code")
+
+                data.update({
+                    "timezone": weather_data.get(
+                        "timezone", "Unavailable"
+                    ),
+                    "temperature": current.get("temperature_2m"),
+                    "feels_like": current.get("apparent_temperature"),
+                    "humidity": current.get("relative_humidity_2m"),
+                    "wind": current.get("wind_speed_10m"),
+                    "precipitation": current.get("precipitation"),
+                    "weather_description": WEATHER_CODES.get(
+                        code, "Weather information unavailable"
+                    )
+                })
+
+        except requests.HTTPError as error:
+            status = (
+                error.response.status_code
+                if error.response is not None else "Unknown"
+            )
+            app.logger.warning(
+                "Weather API error for %s: %s", city, status
+            )
+
+        except requests.RequestException:
+            app.logger.warning(
+                "Weather unavailable for %s", city
+            )
+
+        # Cache city data, including when weather is temporarily unavailable.
+        CITY_CACHE[key] = {
+            "time": now,
+            "data": data
+        }
+
         return data, None
 
     except requests.HTTPError as error:
-        status = error.response.status_code if error.response is not None else None
-        app.logger.warning("HTTP error for %s: %s", city, status)
+        status = (
+            error.response.status_code
+            if error.response is not None else "Unknown"
+        )
+        app.logger.warning(
+            "City lookup API error for %s: %s", city, status
+        )
 
         if status == 429:
-            return None, "Weather service is busy. Please wait a minute and try again."
+            return None, "City lookup service is busy. Please try again later."
 
-        return None, f"Weather provider returned an error for {city}. Please try again."
+        return None, "Could not find city information. Please try again."
 
     except requests.Timeout:
-        app.logger.warning("Request timed out for city: %s", city)
-        return None, "The weather service took too long to respond. Please try again."
+        return None, "City lookup timed out. Please try again."
 
     except requests.RequestException:
-        app.logger.exception("Network/API request failed for city: %s", city)
-        return None, "Could not connect to the weather service. Please try again."
+        app.logger.exception("City lookup failed for %s", city)
+        return None, "Could not connect to the city lookup service."
 
     except (ValueError, KeyError, TypeError):
-        app.logger.exception("Data processing failed for city: %s", city)
-        return None, "Weather data could not be processed. Please try again."
+        app.logger.exception("Data processing failed for %s", city)
+        return None, "City information could not be processed."
 
 
 def number(value):
@@ -190,7 +272,6 @@ def make_comparison(city1, city2):
         b = number(city2.get(key))
 
         if a is None or b is None:
-            # Don't compare missing population or weather values as zero.
             continue
 
         rows.append({
@@ -280,6 +361,7 @@ def compare():
         )
 
     city1, error = get_city_data(name1)
+
     if error:
         return render_template(
             "index.html",
@@ -289,6 +371,7 @@ def compare():
         )
 
     city2, error = get_city_data(name2)
+
     if error:
         return render_template(
             "index.html",
