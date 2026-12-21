@@ -1,4 +1,4 @@
-
+```python
 from flask import Flask, render_template, request
 import requests
 import time
@@ -42,30 +42,27 @@ WEATHER_CODES = {
 
 
 def get_json(url, params):
-    response = requests.get(url, params=params, timeout=20)
+    response = requests.get(url, params=params, timeout=30)
     response.raise_for_status()
     result = response.json()
 
-    if not isinstance(result, dict):
-        raise ValueError("Invalid API response")
-
     if result.get("error"):
-        raise ValueError(result.get("reason", "API returned an error"))
+        raise ValueError(result.get("reason", "API error"))
 
     return result
 
 
 def find_place(city):
     key = city.casefold()
-    local_city = CITY_DATA.get(key)
 
-    if local_city:
+    if key in CITY_DATA:
+        item = CITY_DATA[key]
         return {
             "name": city.title(),
             "country": "India",
             "country_code": "IN",
-            "latitude": local_city["latitude"],
-            "longitude": local_city["longitude"],
+            "latitude": item["latitude"],
+            "longitude": item["longitude"],
             "timezone": "Asia/Kolkata"
         }
 
@@ -87,11 +84,11 @@ def find_place(city):
     )
 
     return {
-        "name": place.get("name", city.title()),
+        "name": place["name"],
         "country": place.get("country", "Unknown"),
         "country_code": place.get("country_code", ""),
-        "latitude": place.get("latitude"),
-        "longitude": place.get("longitude"),
+        "latitude": place["latitude"],
+        "longitude": place["longitude"],
         "timezone": place.get("timezone", "Unavailable")
     }
 
@@ -100,45 +97,29 @@ def get_weather(latitude, longitude):
     weather = get_json(WEATHER_URL, {
         "latitude": latitude,
         "longitude": longitude,
-        "current": (
-            "temperature_2m,"
-            "relative_humidity_2m,"
-            "wind_speed_10m,"
-            "apparent_temperature,"
-            "precipitation,"
-            "weather_code"
-        ),
+        "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature,precipitation,weather_code",
         "wind_speed_unit": "kmh",
         "timezone": "auto"
     })
 
-    current = weather.get("current")
+    current = weather.get("current", {})
 
-    if not isinstance(current, dict):
-        raise ValueError("Current weather data missing in API response")
+    temperature = current.get("temperature_2m")
+    humidity = current.get("relative_humidity_2m")
+    wind = current.get("wind_speed_10m")
 
-    required = [
-        "temperature_2m",
-        "relative_humidity_2m",
-        "wind_speed_10m"
-    ]
-
-    missing = [field for field in required if current.get(field) is None]
-
-    if missing:
-        raise ValueError("Weather fields missing: " + ", ".join(missing))
+    if temperature is None or humidity is None or wind is None:
+        raise ValueError("Weather values missing from API response")
 
     code = current.get("weather_code")
 
     return {
-        "temperature": current.get("temperature_2m"),
+        "temperature": temperature,
         "feels_like": current.get("apparent_temperature"),
-        "humidity": current.get("relative_humidity_2m"),
-        "wind": current.get("wind_speed_10m"),
+        "humidity": humidity,
+        "wind": wind,
         "precipitation": current.get("precipitation"),
-        "weather_description": WEATHER_CODES.get(
-            code, "Weather information unavailable"
-        ),
+        "weather_description": WEATHER_CODES.get(code, "Unknown"),
         "timezone": weather.get("timezone", "Unavailable")
     }
 
@@ -161,7 +142,7 @@ def get_city_data(city):
         place = find_place(city)
 
         if not place:
-            return None, f"City not found: {city}. Check spelling."
+            return None, f"City not found: {city}"
 
         population = CITY_DATA.get(
             place["name"].casefold(), {}
@@ -187,22 +168,15 @@ def get_city_data(city):
         }
 
         try:
-            weather_data = get_weather(
-                place["latitude"],
-                place["longitude"]
+            data.update(
+                get_weather(place["latitude"], place["longitude"])
             )
-            data.update(weather_data)
-
         except (requests.RequestException, ValueError, TypeError) as error:
             data["weather_error"] = str(error)
-            app.logger.exception(
-                "Weather failed for %s", city
-            )
-
-        weather_available = data["temperature"] is not None
+            app.logger.exception("Weather API failed for %s", city)
 
         CITY_CACHE[key] = {
-            "time": now if weather_available else now - CACHE_DURATION + 30,
+            "time": now if data["temperature"] is not None else now - 270,
             "data": data
         }
 
@@ -210,30 +184,25 @@ def get_city_data(city):
 
     except requests.HTTPError as error:
         status = error.response.status_code if error.response is not None else 0
-        app.logger.exception("API HTTP error for %s", city)
+        app.logger.exception("API error for %s", city)
 
         if status == 429:
-            return None, "City service is busy. Please try again shortly."
+            return None, "Service is busy. Please try again shortly."
 
-        return None, "Could not retrieve city information. Please try again."
-
-    except requests.Timeout:
-        return None, "Request timed out. Please try again."
+        return None, "Could not retrieve city information."
 
     except requests.RequestException:
-        app.logger.exception("City lookup failed for %s", city)
+        app.logger.exception("Connection error for %s", city)
         return None, "Could not connect to the city service."
 
     except (ValueError, KeyError, TypeError):
-        app.logger.exception("Data processing failed for %s", city)
+        app.logger.exception("Processing error for %s", city)
         return None, "City information could not be processed."
 
 
 def number(value):
     try:
-        if value is None:
-            return None
-        return float(value)
+        return None if value is None else float(value)
     except (TypeError, ValueError):
         return None
 
@@ -257,13 +226,13 @@ def make_comparison(city1, city2):
         if a is None or b is None:
             continue
 
-        is_population = key == "population"
+        population = key == "population"
 
         rows.append({
             "parameter": label,
-            "city1": int(a) if is_population else round(a, 1),
-            "city2": int(b) if is_population else round(b, 1),
-            "difference": int(abs(a-b)) if is_population else round(abs(a-b), 1),
+            "city1": int(a) if population else round(a, 1),
+            "city2": int(b) if population else round(b, 1),
+            "difference": int(abs(a-b)) if population else round(abs(a-b), 1),
             "unit": unit
         })
 
@@ -288,20 +257,14 @@ def make_insights(city1, city2):
         if a is None or b is None:
             continue
 
-        difference = abs(a - b)
+        difference = abs(a-b)
 
         if difference < 0.05:
             message = f"{label} is almost the same in both cities."
         elif a > b:
-            message = (
-                f"{city1['name']} has a higher {label.lower()} "
-                f"than {city2['name']} by {difference:,.1f} {unit}."
-            )
+            message = f"{city1['name']} has higher {label.lower()} than {city2['name']} by {difference:,.1f} {unit}."
         else:
-            message = (
-                f"{city2['name']} has a higher {label.lower()} "
-                f"than {city1['name']} by {difference:,.1f} {unit}."
-            )
+            message = f"{city2['name']} has higher {label.lower()} than {city1['name']} by {difference:,.1f} {unit}."
 
         insights.append({
             "icon": icon,
@@ -361,17 +324,15 @@ def compare():
             city_input2=name2
         )
 
-    comparison = make_comparison(city1, city2)
-    insights = make_insights(city1, city2)
-
     return render_template(
         "index.html",
         city1=city1,
         city2=city2,
-        comparison=comparison,
-        insights=insights
+        comparison=make_comparison(city1, city2),
+        insights=make_insights(city1, city2)
     )
 
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
+```
