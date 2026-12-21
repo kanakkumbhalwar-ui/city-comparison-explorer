@@ -12,113 +12,50 @@ CITY_CACHE = {}
 CACHE_DURATION = 300
 
 CITY_DATA = {
-    "mumbai": {
-        "latitude": 19.0760, "longitude": 72.8777,
-        "population": 12442373
-    },
-    "pune": {
-        "latitude": 18.5204, "longitude": 73.8567,
-        "population": 3124458
-    },
-    "nagpur": {
-        "latitude": 21.1458, "longitude": 79.0882,
-        "population": 2405665
-    },
-    "nashik": {
-        "latitude": 19.9975, "longitude": 73.7898,
-        "population": 1486053
-    },
-    "jaipur": {
-        "latitude": 26.9124, "longitude": 75.7873,
-        "population": 3046163
-    },
-    "ahmedabad": {
-        "latitude": 23.0225, "longitude": 72.5714,
-        "population": 5570585
-    },
-    "hyderabad": {
-        "latitude": 17.3850, "longitude": 78.4867,
-        "population": 6731790
-    },
-    "chennai": {
-        "latitude": 13.0827, "longitude": 80.2707,
-        "population": 4646732
-    },
-    "kolkata": {
-        "latitude": 22.5726, "longitude": 88.3639,
-        "population": 4496694
-    },
-    "delhi": {
-        "latitude": 28.6139, "longitude": 77.2090,
-        "population": 11034555
-    },
-    "bengaluru": {
-        "latitude": 12.9716, "longitude": 77.5946,
-        "population": 8443675
-    },
-    "surat": {
-        "latitude": 21.1702, "longitude": 72.8311,
-        "population": 4462002
-    }
+    "mumbai": {"latitude": 19.0760, "longitude": 72.8777, "population": 12442373},
+    "pune": {"latitude": 18.5204, "longitude": 73.8567, "population": 3124458},
+    "nagpur": {"latitude": 21.1458, "longitude": 79.0882, "population": 2405665},
+    "nashik": {"latitude": 19.9975, "longitude": 73.7898, "population": 1486053},
+    "jaipur": {"latitude": 26.9124, "longitude": 75.7873, "population": 3046163},
+    "ahmedabad": {"latitude": 23.0225, "longitude": 72.5714, "population": 5570585},
+    "hyderabad": {"latitude": 17.3850, "longitude": 78.4867, "population": 6731790},
+    "chennai": {"latitude": 13.0827, "longitude": 80.2707, "population": 4646732},
+    "kolkata": {"latitude": 22.5726, "longitude": 88.3639, "population": 4496694},
+    "delhi": {"latitude": 28.6139, "longitude": 77.2090, "population": 11034555},
+    "bengaluru": {"latitude": 12.9716, "longitude": 77.5946, "population": 8443675},
+    "surat": {"latitude": 21.1702, "longitude": 72.8311, "population": 4462002}
 }
 
 WEATHER_CODES = {
-    0: "Clear sky",
-    1: "Mainly clear",
-    2: "Partly cloudy",
-    3: "Overcast",
-    45: "Fog",
-    48: "Rime fog",
-    51: "Light drizzle",
-    53: "Drizzle",
-    55: "Dense drizzle",
-    61: "Light rain",
-    63: "Moderate rain",
-    65: "Heavy rain",
-    71: "Light snow",
-    73: "Moderate snow",
-    75: "Heavy snow",
-    80: "Rain showers",
-    81: "Moderate rain showers",
-    82: "Heavy rain showers",
-    95: "Thunderstorm",
-    96: "Thunderstorm with hail",
+    0: "Clear sky", 1: "Mainly clear",
+    2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Rime fog",
+    51: "Light drizzle", 53: "Drizzle",
+    55: "Dense drizzle", 61: "Light rain",
+    63: "Moderate rain", 65: "Heavy rain",
+    71: "Light snow", 73: "Moderate snow",
+    75: "Heavy snow", 80: "Rain showers",
+    81: "Moderate rain showers", 82: "Heavy rain showers",
+    95: "Thunderstorm", 96: "Thunderstorm with hail",
     99: "Thunderstorm with heavy hail"
 }
 
 
-def get_json(url, params, retries=1):
-    """Fetch JSON with a limited retry for temporary server errors."""
+def get_json(url, params):
+    response = requests.get(url, params=params, timeout=20)
+    response.raise_for_status()
+    result = response.json()
 
-    for attempt in range(retries + 1):
-        try:
-            response = requests.get(
-                url,
-                params=params,
-                timeout=15
-            )
+    if not isinstance(result, dict):
+        raise ValueError("Invalid API response")
 
-            if response.status_code == 429 or response.status_code >= 500:
-                if attempt < retries:
-                    time.sleep(1.5)
-                    continue
+    if result.get("error"):
+        raise ValueError(result.get("reason", "API returned an error"))
 
-            response.raise_for_status()
-            return response.json()
-
-        except requests.HTTPError:
-            raise
-        except requests.RequestException:
-            if attempt == retries:
-                raise
-            time.sleep(1)
-
-    return {}
+    return result
 
 
 def find_place(city):
-    """Find city coordinates and timezone."""
-
     key = city.casefold()
     local_city = CITY_DATA.get(key)
 
@@ -132,27 +69,20 @@ def find_place(city):
             "timezone": "Asia/Kolkata"
         }
 
-    result = get_json(
-        GEOCODING_URL,
-        {
-            "name": city,
-            "count": 10,
-            "language": "en",
-            "format": "json"
-        }
-    )
+    result = get_json(GEOCODING_URL, {
+        "name": city,
+        "count": 10,
+        "language": "en",
+        "format": "json"
+    })
 
     places = result.get("results") or []
 
     if not places:
         return None
 
-    # Prefer an exact city-name match.
     place = next(
-        (
-            item for item in places
-            if item.get("name", "").casefold() == key
-        ),
+        (p for p in places if p.get("name", "").casefold() == key),
         places[0]
     )
 
@@ -163,6 +93,53 @@ def find_place(city):
         "latitude": place.get("latitude"),
         "longitude": place.get("longitude"),
         "timezone": place.get("timezone", "Unavailable")
+    }
+
+
+def get_weather(latitude, longitude):
+    weather = get_json(WEATHER_URL, {
+        "latitude": latitude,
+        "longitude": longitude,
+        "current": (
+            "temperature_2m,"
+            "relative_humidity_2m,"
+            "wind_speed_10m,"
+            "apparent_temperature,"
+            "precipitation,"
+            "weather_code"
+        ),
+        "wind_speed_unit": "kmh",
+        "timezone": "auto"
+    })
+
+    current = weather.get("current")
+
+    if not isinstance(current, dict):
+        raise ValueError("Current weather data missing in API response")
+
+    required = [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "wind_speed_10m"
+    ]
+
+    missing = [field for field in required if current.get(field) is None]
+
+    if missing:
+        raise ValueError("Weather fields missing: " + ", ".join(missing))
+
+    code = current.get("weather_code")
+
+    return {
+        "temperature": current.get("temperature_2m"),
+        "feels_like": current.get("apparent_temperature"),
+        "humidity": current.get("relative_humidity_2m"),
+        "wind": current.get("wind_speed_10m"),
+        "precipitation": current.get("precipitation"),
+        "weather_description": WEATHER_CODES.get(
+            code, "Weather information unavailable"
+        ),
+        "timezone": weather.get("timezone", "Unavailable")
     }
 
 
@@ -204,65 +181,24 @@ def get_city_data(city):
             "wind": None,
             "precipitation": None,
             "weather_description": "Weather temporarily unavailable",
+            "weather_error": None,
             "population": population,
             "population_year": 2011 if population is not None else None
         }
 
-        # Fetch current weather separately.
         try:
-            weather = get_json(
-                WEATHER_URL,
-                {
-                    "latitude": place["latitude"],
-                    "longitude": place["longitude"],
-                    "current": (
-                        "temperature_2m,"
-                        "relative_humidity_2m,"
-                        "wind_speed_10m,"
-                        "apparent_temperature,"
-                        "precipitation,"
-                        "weather_code"
-                    ),
-                    "wind_speed_unit": "kmh",
-                    "timezone": "auto"
-                }
+            weather_data = get_weather(
+                place["latitude"],
+                place["longitude"]
+            )
+            data.update(weather_data)
+
+        except (requests.RequestException, ValueError, TypeError) as error:
+            data["weather_error"] = str(error)
+            app.logger.exception(
+                "Weather failed for %s", city
             )
 
-            current = weather.get("current") or {}
-
-            if current:
-                code = current.get("weather_code")
-
-                data.update({
-                    "timezone": weather.get(
-                        "timezone",
-                        place["timezone"]
-                    ),
-                    "temperature": current.get("temperature_2m"),
-                    "feels_like": current.get("apparent_temperature"),
-                    "humidity": current.get("relative_humidity_2m"),
-                    "wind": current.get("wind_speed_10m"),
-                    "precipitation": current.get("precipitation"),
-                    "weather_description": WEATHER_CODES.get(
-                        code,
-                        "Weather information unavailable"
-                    )
-                })
-
-        except requests.RequestException as error:
-            app.logger.warning(
-                "Weather request failed for %s: %s",
-                city, error
-            )
-
-        except (ValueError, TypeError) as error:
-            app.logger.warning(
-                "Weather data processing failed for %s: %s",
-                city, error
-            )
-
-        # Cache successful weather data for five minutes.
-        # If weather is unavailable, retry sooner.
         weather_available = data["temperature"] is not None
 
         CITY_CACHE[key] = {
@@ -273,14 +209,8 @@ def get_city_data(city):
         return data, None
 
     except requests.HTTPError as error:
-        status = (
-            error.response.status_code
-            if error.response is not None else "Unknown"
-        )
-
-        app.logger.warning(
-            "API error for %s: %s", city, status
-        )
+        status = error.response.status_code if error.response is not None else 0
+        app.logger.exception("API HTTP error for %s", city)
 
         if status == 429:
             return None, "City service is busy. Please try again shortly."
@@ -333,10 +263,7 @@ def make_comparison(city1, city2):
             "parameter": label,
             "city1": int(a) if is_population else round(a, 1),
             "city2": int(b) if is_population else round(b, 1),
-            "difference": (
-                int(abs(a - b))
-                if is_population else round(abs(a - b), 1)
-            ),
+            "difference": int(abs(a-b)) if is_population else round(abs(a-b), 1),
             "unit": unit
         })
 
@@ -351,7 +278,7 @@ def make_insights(city1, city2):
         ("💧", "Humidity", "humidity", "%"),
         ("💨", "Wind Speed", "wind", "km/h"),
         ("🌧️", "Precipitation", "precipitation", "mm"),
-        ("👥", "Population (Census 2011)", "population", "people")
+        ("👥", "Population", "population", "people")
     ]
 
     for icon, label, key, unit in parameters:
@@ -447,8 +374,4 @@ def compare():
 
 
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=5000,
-        debug=False
-    )
+    app.run(host="0.0.0.0", port=5000, debug=False)
