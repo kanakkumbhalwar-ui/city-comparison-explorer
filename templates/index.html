@@ -5,77 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>City Comparison Explorer</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
-  body{font-family:Arial,sans-serif;background:#f2f6fa;color:#22384d}
-  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 22px;background:linear-gradient(rgba(10,35,65,.62),rgba(10,35,65,.45)),url("https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1600&q=80") center/cover no-repeat}
-  .topbar .logo{color:#fff;font-size:20px;font-weight:bold;margin-right:18px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-  .topbar button{background:transparent;color:#fff;border:none;border-bottom:3px solid transparent;padding:10px 14px;font-size:15px;cursor:pointer;text-shadow:0 1px 5px rgba(0,0,0,.5)}
-  .topbar button:hover,.topbar button.active{background:rgba(255,255,255,.22);border-bottom:3px solid #fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#f0fdf4;color:#1e293b}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 22px;background:linear-gradient(120deg,rgba(20,83,45,.94),rgba(22,101,52,.88)),url("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600&q=80") center/cover no-repeat;box-shadow:0 2px 12px rgba(20,83,45,.25)}
+  .topbar .logo{color:#fff;font-size:20px;font-weight:bold;margin-right:18px}
+  .topbar button{background:transparent;color:#dcfce7;border:none;border-bottom:3px solid transparent;padding:10px 14px;font-size:15px;cursor:pointer;border-radius:8px 8px 0 0}
+  .topbar button:hover,.topbar button.active{background:rgba(255,255,255,.14);color:#fff;border-bottom:3px solid #86efac}
   .container{max-width:1200px;margin:auto;padding:26px 22px}
   .view{display:none}.view.active{display:block}
-  .hero{color:#fff;padding:52px 40px;text-align:center;margin-bottom:28px;background:linear-gradient(rgba(10,35,65,.45),rgba(10,35,65,.30)),url("https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1600&q=80") center/cover no-repeat}
-  .hero .icon{font-size:58px}
-  .hero h1{font-size:42px;margin:12px 0;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-  .hero p{font-size:18px;color:#f2f8ff;max-width:720px;margin:0 auto;line-height:1.6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-  .panel{background:#fff;border:1px solid #dbe6f0;box-shadow:0 2px 8px rgba(10,53,95,.07);padding:28px;margin-bottom:24px}
-  .panel h2{font-size:28px;color:#0a355f;margin-bottom:8px}
-  .sub{color:#567;font-size:16px;margin-bottom:20px;line-height:1.6}
+  .hero{color:#fff;padding:58px 40px;text-align:center;margin-bottom:28px;border-radius:16px;background:linear-gradient(120deg,rgba(20,83,45,.90),rgba(22,101,52,.78)),url("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600&q=80") center/cover no-repeat;box-shadow:0 8px 28px rgba(20,83,45,.25)}
+  .hero .icon{font-size:54px}
+  .hero h1{font-size:42px;margin:12px 0;letter-spacing:.5px}
+  .hero p{font-size:18px;color:#dcfce7;max-width:720px;margin:0 auto;line-height:1.6}
+  .panel{background:#fff;border:1px solid #dcfce7;border-radius:14px;box-shadow:0 4px 20px rgba(20,83,45,.07);padding:28px;margin-bottom:24px}
+  .panel h2{font-size:27px;color:#14532d;margin-bottom:8px;border-left:4px solid #16a34a;padding-left:12px}
+  .sub{color:#64748b;font-size:16px;margin-bottom:20px;line-height:1.6}
   .search-form{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center}
-  input{width:100%;padding:16px;border:1px solid #bcd;font-size:17px}
-  .compare-btn{padding:16px 30px;border:none;background:#0a355f;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
-  .swap-btn{width:48px;height:48px;border:1px solid #0a355f;background:#fff;color:#0a355f;font-size:20px;cursor:pointer}
+  input{width:100%;padding:16px;border:1.5px solid #bbf7d0;border-radius:10px;font-size:17px;background:#f0fdf4;outline:none}
+  input:focus{border-color:#16a34a;background:#fff}
+  .compare-btn{padding:16px 30px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
+  .compare-btn:hover{background:#15803d}
+  .swap-btn{width:48px;height:48px;border:1.5px solid #16a34a;border-radius:50%;background:#fff;color:#16a34a;font-size:20px;cursor:pointer}
+  .swap-btn:hover{background:#f0fdf4}
   .popular{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-  .popular button{background:#fff;border:1px solid #0a355f;color:#0a355f;padding:9px 15px;cursor:pointer;font-size:14px}
-  .popular button:hover{background:#0a355f;color:#fff}
-  .error{background:#ffecec;border:1px solid #e5a3a3;color:#8b1e1e;padding:15px;margin-bottom:20px}
+  .popular button{background:#fff;border:1.5px solid #bbf7d0;border-radius:20px;color:#15803d;padding:9px 16px;cursor:pointer;font-size:14px;font-weight:600}
+  .popular button:hover{background:#16a34a;color:#fff}
+  .error{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#b91c1c;padding:15px;margin-bottom:20px}
   .city-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
-  .city-card{background:#fff;border:1px solid #dbe6f0;box-shadow:0 2px 8px rgba(10,53,95,.07);padding:26px}
-  .city-card h3{font-size:28px;color:#0a355f}
-  .country{color:#567;margin:6px 0 20px}
+  .city-card{background:#fff;border:1px solid #dcfce7;border-radius:14px;box-shadow:0 4px 20px rgba(20,83,45,.07);padding:26px}
+  .city-card h3{font-size:28px;color:#14532d}
+  .country{color:#64748b;margin:6px 0 20px}
   .weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .weather-item{background:#f7fafc;border:1px solid #dbe6f0;padding:15px}
-  .weather-item .label{color:#567;font-size:13px;margin-bottom:7px}
-  .weather-item .value{font-size:19px;font-weight:bold;color:#0a355f;line-height:1.4}
+  .weather-item{background:#f0fdf4;border:1px solid #dcfce7;border-radius:10px;padding:15px}
+  .weather-item .label{color:#64748b;font-size:13px;margin-bottom:7px}
+  .weather-item .value{font-size:19px;font-weight:bold;color:#166534;line-height:1.4}
   table{width:100%;border-collapse:collapse;min-width:520px}
-  .table-wrap{overflow-x:auto}
-  th,td{padding:14px;text-align:left;border-bottom:1px solid #dbe6f0;font-size:16px;line-height:1.5}
-  th{background:#0a355f;color:#fff}
+  .table-wrap{overflow-x:auto;border-radius:10px}
+  th,td{padding:14px;text-align:left;border-bottom:1px solid #dcfce7;font-size:16px;line-height:1.5}
+  th{background:#14532d;color:#fff}
+  tr:nth-child(even) td{background:#f0fdf4}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .box{background:#fff;border:1px solid #dbe6f0;padding:24px;box-shadow:0 2px 8px rgba(10,53,95,.07);cursor:pointer}
-  .box:hover{transform:translateY(-3px)}
+  .box{background:#fff;border:1px solid #dcfce7;border-radius:14px;padding:24px;box-shadow:0 4px 20px rgba(20,83,45,.06);cursor:pointer;transition:.2s}
+  .box:hover{transform:translateY(-3px);border-color:#86efac;box-shadow:0 10px 26px rgba(22,163,74,.15)}
   .box .big{font-size:40px;margin-bottom:12px}
-  .box h3{font-size:20px;color:#0a355f;margin-bottom:9px}
-  .box p{color:#456;line-height:1.7;font-size:15px}
-  .open-text{color:#0a355f;font-weight:bold;margin-top:12px!important}
-  .insight{background:#f7fafc;border:1px solid #dbe6f0;padding:17px;line-height:1.6}
-  .verdict{background:#0a355f;color:#fff;padding:28px;margin-bottom:24px}
+  .box h3{font-size:20px;color:#14532d;margin-bottom:9px}
+  .box p{color:#475569;line-height:1.7;font-size:15px}
+  .open-text{color:#16a34a;font-weight:bold;margin-top:12px!important}
+  .insight{background:#f0fdf4;border:1px solid #dcfce7;border-radius:10px;padding:17px;line-height:1.6}
+  .verdict{background:linear-gradient(120deg,#14532d,#166534);color:#fff;border-radius:14px;padding:28px;margin-bottom:24px;box-shadow:0 8px 24px rgba(20,83,45,.25)}
   .verdict h2{color:#fff;font-size:28px;margin-bottom:10px}
-  .verdict p{font-size:18px;line-height:1.7}
+  .verdict p{font-size:18px;line-height:1.7;color:#dcfce7}
   .score-row{margin:16px 0}
   .score-label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:7px}
-  .score-track{height:14px;background:#e3edf5}
-  .score-fill{height:100%;background:#0a355f}
-  .score-fill.second{background:#2e86c1}
-  .back-btn{background:#0a355f;color:#fff;border:none;padding:12px 22px;font-size:16px;cursor:pointer;margin-bottom:20px}
-  .empty{background:#fff;border:1px solid #dbe6f0;padding:45px 30px;text-align:center}
+  .score-track{height:14px;background:#dcfce7;border-radius:10px;overflow:hidden}
+  .score-fill{height:100%;background:#16a34a;border-radius:10px}
+  .score-fill.second{background:#4ade80}
+  .back-btn{background:#14532d;color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:16px;cursor:pointer;margin-bottom:20px}
+  .back-btn:hover{background:#166534}
+  .empty{background:#fff;border:1px solid #dcfce7;border-radius:14px;padding:45px 30px;text-align:center}
   .empty .big{font-size:55px;margin-bottom:15px}
-  .empty h2{color:#0a355f;margin-bottom:10px}
-  .empty p{color:#567;line-height:1.7}
-  .detail-line{padding:13px 0;border-bottom:1px solid #dbe6f0;font-size:16px;line-height:1.6}
-  .detail-line b{color:#0a355f;display:block;margin-bottom:4px}
+  .empty h2{color:#14532d;margin-bottom:10px}
+  .empty p{color:#64748b;line-height:1.7}
+  .detail-line{padding:13px 0;border-bottom:1px solid #dcfce7;font-size:16px;line-height:1.6}
+  .detail-line b{color:#166534;display:block;margin-bottom:4px}
   .chart-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .chart-card{background:#f7fafc;border:1px solid #dbe6f0;padding:18px}
-  .chart-card h3{color:#0a355f}
-  .bar-area{display:flex;align-items:end;justify-content:space-around;height:160px;gap:20px;border-bottom:1px solid #99a;margin-top:15px}
+  .chart-card{background:#f0fdf4;border:1px solid #dcfce7;border-radius:12px;padding:18px}
+  .chart-card h3{color:#14532d}
+  .bar-area{display:flex;align-items:end;justify-content:space-around;height:160px;gap:20px;border-bottom:1px solid #94a3b8;margin-top:15px}
   .bar-column{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%}
-  .bar{width:60%;min-height:3px;background:#0a355f}.bar.second{background:#2e86c1}
-  .bar-value{font-size:12px;margin-bottom:6px}.bar-name{font-size:12px;margin-top:8px;color:#567}
-  footer{text-align:center;color:#567;padding:22px;font-size:14px;line-height:1.8}
+  .bar{width:60%;min-height:3px;background:#16a34a;border-radius:6px 6px 0 0}.bar.second{background:#4ade80}
+  .bar-value{font-size:12px;margin-bottom:6px}.bar-name{font-size:12px;margin-top:8px;color:#64748b}
+  footer{text-align:center;color:#94a3b8;padding:22px;font-size:14px;line-height:1.8}
   @media(max-width:1000px){.chart-grid,.grid3{grid-template-columns:1fr}.city-grid,.grid2{grid-template-columns:1fr}}
   @media(max-width:700px){
     .topbar{padding:10px}.topbar .logo{width:100%;margin:0 0 6px}.topbar button{flex:1;padding:9px 3px;font-size:12px;white-space:nowrap}
-    .container{padding:14px}.hero{padding:30px 16px}.hero h1{font-size:28px}.hero p{font-size:15px}
+    .container{padding:14px}.hero{padding:34px 16px}.hero h1{font-size:28px}.hero p{font-size:15px}
     .search-form{grid-template-columns:1fr}.swap-btn{margin:0 auto}.panel{padding:18px}
   }
 </style>
@@ -102,7 +107,7 @@
 
   <section class="panel">
     <h2>🔍 Compare Two Cities</h2>
-    <p class="sub">Type any city name. Detailed education, job and tourism data is available for 18 major Indian cities.</p>
+    <p class="sub">Type any city name. Detailed education, job and tourism data is available for 88 major Indian cities.</p>
     <form action="/compare" method="POST" class="search-form" id="compareForm">
       <input type="text" name="city1" id="city1" list="cityList" placeholder="Enter first city, example Pune" value="{{ city_input1 or '' }}" required>
       <button type="button" class="swap-btn" onclick="swapCities()">⇄</button>
@@ -113,9 +118,10 @@
     <div class="popular">
       <button onclick="quickCompare('Pune','Nagpur')">Pune vs Nagpur</button>
       <button onclick="quickCompare('Mumbai','Delhi')">Mumbai vs Delhi</button>
-      <button onclick="quickCompare('Bengaluru','Hyderabad')">Bengaluru vs Hyderabad</button>
+      <button onclick="quickCompare('Kota','Pune')">Kota vs Pune</button>
+      <button onclick="quickCompare('Noida','Gurgaon')">Noida vs Gurgaon</button>
+      <button onclick="quickCompare('Wardha','Amravati')">Wardha vs Amravati</button>
       <button onclick="quickCompare('Jaipur','Goa')">Jaipur vs Goa</button>
-      <button onclick="quickCompare('Chennai','Kolkata')">Chennai vs Kolkata</button>
     </div>
   </section>
 
@@ -192,8 +198,6 @@
         {% endfor %}
       </table></div>
     </section>
-  {% elif city1 and city2 %}
-    <div class="empty"><div class="big">{{ icon }}</div><h2>Detailed Data Not Available</h2><p>{{ title }} data is available for 18 major Indian cities like Pune, Nagpur, Mumbai, Delhi, Bengaluru and Hyderabad.</p></div>
   {% else %}
     <div class="empty"><div class="big">{{ icon }}</div><h2>First Compare Two Cities</h2><p>Go to Compare page, enter two cities, then this {{ title }} page and its inside options will open with full details.</p></div>
     {{ sub_boxes(subs) }}
@@ -217,7 +221,7 @@
     {% endfor %}
   </section>
   {% else %}
-  <div class="empty"><div class="big">{{ icon }}</div><h2>{{ title }}</h2><p>First compare two major Indian cities on the Compare page.<br>Then this page will show {{ city1.name if city1 else "both cities" }} details side by side.</p></div>
+  <div class="empty"><div class="big">{{ icon }}</div><h2>{{ title }}</h2><p>First compare two major Indian cities on the Compare page.<br>Then this page will show both cities details side by side.</p></div>
   {% endif %}
 </div>
 {% endmacro %}
