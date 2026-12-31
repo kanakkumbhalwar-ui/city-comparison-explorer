@@ -1,767 +1,328 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>City Comparison Explorer</title>
-
-    <style>
-        :root {
-            --bg: #0b1020;
-            --panel: #151d32;
-            --panel-light: #202b45;
-            --text: #f4f6ff;
-            --muted: #aab4d0;
-            --accent: #8b7cff;
-            --accent2: #45d6c8;
-            --border: rgba(255,255,255,0.10);
-            --danger: #ff8585;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: radial-gradient(circle at top left, #25204d, var(--bg) 45%);
-            color: var(--text);
-            min-height: 100vh;
-            padding: 25px;
-        }
-
-        .container {
-            max-width: 1150px;
-            margin: auto;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        header h1 {
-            font-size: 34px;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            color: var(--muted);
-            font-size: 15px;
-        }
-
-        .panel {
-            background: rgba(21,29,50,0.92);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 24px;
-            margin-bottom: 22px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
-        }
-
-        .search-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 12px;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: #0e172b;
-            color: white;
-            font-size: 15px;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: var(--accent);
-        }
-
-        button, .reset-btn {
-            padding: 14px 22px;
-            border: none;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent), #6252d9);
-            color: white;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        button:hover, .reset-btn:hover {
-            opacity: 0.9;
-        }
-
-        h2 {
-            margin-bottom: 18px;
-            font-size: 23px;
-        }
-
-        h3 {
-            margin-bottom: 12px;
-        }
-
-        .city-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-            margin-bottom: 22px;
-        }
-
-        .city-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px;
-        }
-
-        .city-card h3 {
-            font-size: 22px;
-            color: var(--accent2);
-        }
-
-        .country {
-            color: var(--muted);
-            margin-bottom: 18px;
-        }
-
-        .weather-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-
-        .weather-item {
-            background: var(--panel-light);
-            padding: 14px;
-            border-radius: 10px;
-        }
-
-        .weather-item .label {
-            color: var(--muted);
-            font-size: 12px;
-            margin-bottom: 7px;
-        }
-
-        .weather-item .value {
-            font-size: 19px;
-            font-weight: bold;
-        }
-
-        .weather-note {
-            color: var(--danger);
-            font-size: 12px;
-            margin-top: 12px;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 500px;
-        }
-
-        th, td {
-            padding: 14px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            color: var(--accent2);
-            background: var(--panel-light);
-        }
-
-        td {
-            color: var(--text);
-        }
-
-        .chart-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-        }
-
-        .chart-card {
-            background: var(--panel-light);
-            border-radius: 13px;
-            padding: 18px;
-        }
-
-        .bar-area {
-            display: flex;
-            align-items: end;
-            justify-content: space-around;
-            height: 160px;
-            gap: 20px;
-            border-bottom: 1px solid var(--muted);
-            margin-top: 15px;
-        }
-
-        .bar-column {
-            flex: 1;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: end;
-            align-items: center;
-            height: 100%;
-        }
-
-        .bar {
-            width: 65%;
-            min-height: 3px;
-            border-radius: 7px 7px 0 0;
-            background: linear-gradient(to top, #6556d9, #45d6c8);
-        }
-
-        .bar-value {
-            font-size: 12px;
-            margin-bottom: 6px;
-            color: var(--text);
-        }
-
-        .bar-name {
-            font-size: 12px;
-            margin-top: 8px;
-            color: var(--muted);
-        }
-
-        .population-chart {
-            margin-top: 20px;
-        }
-
-        .population-row {
-            margin: 16px 0;
-        }
-
-        .population-label {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 13px;
-            margin-bottom: 7px;
-        }
-
-        .population-track {
-            height: 12px;
-            background: #0e172b;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .population-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #8b7cff, #45d6c8);
-            border-radius: 10px;
-        }
-
-        .insight-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-
-        .insight {
-            background: var(--panel-light);
-            border-radius: 12px;
-            padding: 17px;
-            line-height: 1.6;
-        }
-
-        .summary {
-            background: linear-gradient(135deg, #292451, #172c42);
-            border: 1px solid var(--border);
-            padding: 22px;
-            border-radius: 15px;
-            line-height: 1.7;
-        }
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-        }
-
-        .feature {
-            background: var(--panel-light);
-            padding: 18px;
-            border-radius: 12px;
-            line-height: 1.6;
-        }
-
-        .feature strong {
-            display: block;
-            color: var(--accent2);
-            margin-bottom: 7px;
-        }
-
-        .actions {
-            text-align: center;
-            margin: 25px 0;
-        }
-
-        footer {
-            text-align: center;
-            color: var(--muted);
-            padding: 20px;
-            font-size: 13px;
-        }
-
-        .unavailable {
-            color: var(--danger);
-            font-size: 13px;
-        }
-
-        @media (max-width: 750px) {
-            body {
-                padding: 14px;
-            }
-
-            header h1 {
-                font-size: 26px;
-            }
-
-            .search-form,
-            .city-grid,
-            .chart-grid,
-            .insight-grid,
-            .feature-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .panel {
-                padding: 17px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>City Comparison Explorer</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+  body{font-family:Arial,sans-serif;background:#f2f6fa;color:#22384d}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 22px;background:linear-gradient(rgba(10,35,65,.62),rgba(10,35,65,.45)),url("https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1600&q=80") center/cover no-repeat}
+  .topbar .logo{color:#fff;font-size:20px;font-weight:bold;margin-right:18px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .topbar button{background:transparent;color:#fff;border:none;border-bottom:3px solid transparent;padding:10px 14px;font-size:15px;cursor:pointer;text-shadow:0 1px 5px rgba(0,0,0,.5)}
+  .topbar button:hover,.topbar button.active{background:rgba(255,255,255,.22);border-bottom:3px solid #fff}
+  .container{max-width:1200px;margin:auto;padding:26px 22px}
+  .view{display:none}.view.active{display:block}
+  .hero{color:#fff;padding:52px 40px;text-align:center;margin-bottom:28px;background:linear-gradient(rgba(10,35,65,.45),rgba(10,35,65,.30)),url("https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1600&q=80") center/cover no-repeat}
+  .hero .icon{font-size:58px}
+  .hero h1{font-size:42px;margin:12px 0;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .hero p{font-size:18px;color:#f2f8ff;max-width:720px;margin:0 auto;line-height:1.6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .panel{background:#fff;border:1px solid #dbe6f0;box-shadow:0 2px 8px rgba(10,53,95,.07);padding:28px;margin-bottom:24px}
+  .panel h2{font-size:28px;color:#0a355f;margin-bottom:8px}
+  .sub{color:#567;font-size:16px;margin-bottom:20px;line-height:1.6}
+  .search-form{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center}
+  input{width:100%;padding:16px;border:1px solid #bcd;font-size:17px}
+  .compare-btn{padding:16px 30px;border:none;background:#0a355f;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
+  .swap-btn{width:48px;height:48px;border:1px solid #0a355f;background:#fff;color:#0a355f;font-size:20px;cursor:pointer}
+  .popular{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .popular button{background:#fff;border:1px solid #0a355f;color:#0a355f;padding:9px 15px;cursor:pointer;font-size:14px}
+  .popular button:hover{background:#0a355f;color:#fff}
+  .error{background:#ffecec;border:1px solid #e5a3a3;color:#8b1e1e;padding:15px;margin-bottom:20px}
+  .city-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+  .city-card{background:#fff;border:1px solid #dbe6f0;box-shadow:0 2px 8px rgba(10,53,95,.07);padding:26px}
+  .city-card h3{font-size:28px;color:#0a355f}
+  .country{color:#567;margin:6px 0 20px}
+  .weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .weather-item{background:#f7fafc;border:1px solid #dbe6f0;padding:15px}
+  .weather-item .label{color:#567;font-size:13px;margin-bottom:7px}
+  .weather-item .value{font-size:19px;font-weight:bold;color:#0a355f;line-height:1.4}
+  table{width:100%;border-collapse:collapse;min-width:520px}
+  .table-wrap{overflow-x:auto}
+  th,td{padding:14px;text-align:left;border-bottom:1px solid #dbe6f0;font-size:16px;line-height:1.5}
+  th{background:#0a355f;color:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .box{background:#fff;border:1px solid #dbe6f0;padding:24px;box-shadow:0 2px 8px rgba(10,53,95,.07);cursor:pointer}
+  .box:hover{transform:translateY(-3px)}
+  .box .big{font-size:40px;margin-bottom:12px}
+  .box h3{font-size:20px;color:#0a355f;margin-bottom:9px}
+  .box p{color:#456;line-height:1.7;font-size:15px}
+  .open-text{color:#0a355f;font-weight:bold;margin-top:12px!important}
+  .insight{background:#f7fafc;border:1px solid #dbe6f0;padding:17px;line-height:1.6}
+  .verdict{background:#0a355f;color:#fff;padding:28px;margin-bottom:24px}
+  .verdict h2{color:#fff;font-size:28px;margin-bottom:10px}
+  .verdict p{font-size:18px;line-height:1.7}
+  .score-row{margin:16px 0}
+  .score-label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:7px}
+  .score-track{height:14px;background:#e3edf5}
+  .score-fill{height:100%;background:#0a355f}
+  .score-fill.second{background:#2e86c1}
+  .back-btn{background:#0a355f;color:#fff;border:none;padding:12px 22px;font-size:16px;cursor:pointer;margin-bottom:20px}
+  .empty{background:#fff;border:1px solid #dbe6f0;padding:45px 30px;text-align:center}
+  .empty .big{font-size:55px;margin-bottom:15px}
+  .empty h2{color:#0a355f;margin-bottom:10px}
+  .empty p{color:#567;line-height:1.7}
+  .detail-line{padding:13px 0;border-bottom:1px solid #dbe6f0;font-size:16px;line-height:1.6}
+  .detail-line b{color:#0a355f;display:block;margin-bottom:4px}
+  .chart-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .chart-card{background:#f7fafc;border:1px solid #dbe6f0;padding:18px}
+  .chart-card h3{color:#0a355f}
+  .bar-area{display:flex;align-items:end;justify-content:space-around;height:160px;gap:20px;border-bottom:1px solid #99a;margin-top:15px}
+  .bar-column{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%}
+  .bar{width:60%;min-height:3px;background:#0a355f}.bar.second{background:#2e86c1}
+  .bar-value{font-size:12px;margin-bottom:6px}.bar-name{font-size:12px;margin-top:8px;color:#567}
+  footer{text-align:center;color:#567;padding:22px;font-size:14px;line-height:1.8}
+  @media(max-width:1000px){.chart-grid,.grid3{grid-template-columns:1fr}.city-grid,.grid2{grid-template-columns:1fr}}
+  @media(max-width:700px){
+    .topbar{padding:10px}.topbar .logo{width:100%;margin:0 0 6px}.topbar button{flex:1;padding:9px 3px;font-size:12px;white-space:nowrap}
+    .container{padding:14px}.hero{padding:30px 16px}.hero h1{font-size:28px}.hero p{font-size:15px}
+    .search-form{grid-template-columns:1fr}.swap-btn{margin:0 auto}.panel{padding:18px}
+  }
+</style>
 </head>
-
 <body>
+
+<div class="topbar">
+  <span class="logo">🌆 City Comparison</span>
+  <button class="active" onclick="openView('homeView',this)">🏠 Compare</button>
+  <button onclick="openView('eduView',this)">🎓 Education</button>
+  <button onclick="openView('jobView',this)">💼 Job</button>
+  <button onclick="openView('tourView',this)">✈️ Tourism</button>
+  <button onclick="openView('liveView',this)">🏠 Living</button>
+  <button onclick="openView('weatherView',this)">🌦️ Weather</button>
+</div>
+
 <div class="container">
 
-    <header>
-        <h1>🌆 City Comparison Explorer</h1>
-        <p>Compare cities using weather, population and geographical information</p>
-    </header>
-
-    <section class="panel">
-        <h2>🔍 Compare Two Cities</h2>
-
-        <form action="/compare" method="POST" class="search-form">
-            <input
-                type="text"
-                name="city1"
-                placeholder="Enter first city"
-                required
-            >
-
-            <input
-                type="text"
-                name="city2"
-                placeholder="Enter second city"
-                required
-            >
-
-            <button type="submit">Compare Cities</button>
-        </form>
-    </section>
-
-    {% if city1 and city2 %}
-
-    <section class="city-grid">
-
-        {% for city in [city1, city2] %}
-        <div class="city-card">
-
-            <h3>📍 {{ city.name }}</h3>
-
-            <p class="country">
-                {{ city.country }} ({{ city.country_code }})
-            </p>
-
-            <div class="weather-grid">
-
-                <div class="weather-item">
-                    <div class="label">🌡️ Temperature</div>
-                    <div class="value">
-                        {% if city.temperature is not none %}
-                            {{ city.temperature }} °C
-                        {% else %}
-                            <span class="unavailable">Unavailable</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="weather-item">
-                    <div class="label">💧 Humidity</div>
-                    <div class="value">
-                        {% if city.humidity is not none %}
-                            {{ city.humidity }} %
-                        {% else %}
-                            <span class="unavailable">Unavailable</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="weather-item">
-                    <div class="label">💨 Wind Speed</div>
-                    <div class="value">
-                        {% if city.wind is not none %}
-                            {{ city.wind }} km/h
-                        {% else %}
-                            <span class="unavailable">Unavailable</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="weather-item">
-                    <div class="label">🌤️ Weather Condition</div>
-                    <div class="value">
-                        {{ city.weather_description or "Unavailable" }}
-                    </div>
-                </div>
-
-                <div class="weather-item">
-                    <div class="label">🌡️ Feels Like</div>
-                    <div class="value">
-                        {% if city.feels_like is defined and city.feels_like is not none %}
-                            {{ city.feels_like }} °C
-                        {% else %}
-                            <span class="unavailable">Unavailable</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="weather-item">
-                    <div class="label">🏙️ Population</div>
-                    <div class="value">
-                        {% if city.population is not none %}
-                            {{ "{:,}".format(city.population|int) }}
-                        {% else %}
-                            Unavailable
-                        {% endif %}
-                    </div>
-                </div>
-
-            </div>
-
-            {% if city.weather_error %}
-                <p class="weather-note">
-                    Weather service could not provide data for this city.
-                </p>
-            {% endif %}
-
-        </div>
-        {% endfor %}
-
-    </section>
-
-    <section class="panel">
-        <h2>📊 City Comparison Table</h2>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Parameter</th>
-                        <th>{{ city1.name }}</th>
-                        <th>{{ city2.name }}</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for item in comparison %}
-                    <tr>
-                        <td>{{ item.parameter }}</td>
-                        <td>{{ item.city1_value if item.city1_value is not none else "Unavailable" }}</td>
-                        <td>{{ item.city2_value if item.city2_value is not none else "Unavailable" }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="panel">
-        <h2>📈 Weather Comparison Charts</h2>
-
-        <div class="chart-grid">
-
-            {% for title, icon, key, maxvalue, unit in [
-                ("Temperature", "🌡️", "temperature", 50, "°C"),
-                ("Humidity", "💧", "humidity", 100, "%"),
-                ("Wind Speed", "💨", "wind", 100, "km/h")
-            ] %}
-
-            <div class="chart-card">
-                <h3>{{ icon }} {{ title }}</h3>
-
-                {% if city1[key] is not none and city2[key] is not none %}
-
-                    {% set value1 = city1[key]|float %}
-                    {% set value2 = city2[key]|float %}
-
-                    {% set height1 = [((value1 / maxvalue) * 130), 130]|min %}
-                    {% set height2 = [((value2 / maxvalue) * 130), 130]|min %}
-
-                    <div class="bar-area">
-
-                        <div class="bar-column">
-                            <div class="bar-value">{{ value1 }}{{ unit }}</div>
-                            <div class="bar" style="height: {{ [height1, 3]|max }}px;"></div>
-                            <div class="bar-name">{{ city1.name }}</div>
-                        </div>
-
-                        <div class="bar-column">
-                            <div class="bar-value">{{ value2 }}{{ unit }}</div>
-                            <div class="bar" style="height: {{ [height2, 3]|max }}px;"></div>
-                            <div class="bar-name">{{ city2.name }}</div>
-                        </div>
-
-                    </div>
-
-                {% else %}
-                    <p class="unavailable">
-                        Weather data unavailable for comparison.
-                    </p>
-                {% endif %}
-
-            </div>
-            {% endfor %}
-
-        </div>
-    </section>
-
-    <section class="panel">
-        <h2>🏙️ Population Comparison</h2>
-
-        {% if city1.population is not none and city2.population is not none %}
-
-            {% set population_max = [city1.population|float, city2.population|float, 1]|max %}
-
-            <div class="population-chart">
-
-                <div class="population-row">
-                    <div class="population-label">
-                        <span>{{ city1.name }}</span>
-                        <strong>{{ "{:,}".format(city1.population|int) }}</strong>
-                    </div>
-
-                    <div class="population-track">
-                        <div class="population-fill"
-                             style="width: {{ (city1.population|float / population_max * 100)|round(1) }}%;">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="population-row">
-                    <div class="population-label">
-                        <span>{{ city2.name }}</span>
-                        <strong>{{ "{:,}".format(city2.population|int) }}</strong>
-                    </div>
-
-                    <div class="population-track">
-                        <div class="population-fill"
-                             style="width: {{ (city2.population|float / population_max * 100)|round(1) }}%;">
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <p class="weather-note">
-                Population figures are based on Census 2011 city data.
-            </p>
-
-        {% else %}
-            <p class="unavailable">Population data unavailable.</p>
-        {% endif %}
-    </section>
-
-    <section class="panel">
-        <h2>💡 City Insights</h2>
-
-        <div class="insight-grid">
-
-            <div class="insight">
-                <strong>🌡️ Temperature Insight</strong><br>
-
-                {% if city1.temperature is not none and city2.temperature is not none %}
-                    {% if city1.temperature > city2.temperature %}
-                        {{ city1.name }} is warmer than {{ city2.name }}.
-                    {% elif city2.temperature > city1.temperature %}
-                        {{ city2.name }} is warmer than {{ city1.name }}.
-                    {% else %}
-                        Both cities have the same temperature.
-                    {% endif %}
-                {% else %}
-                    Weather data unavailable for temperature comparison.
-                {% endif %}
-            </div>
-
-            <div class="insight">
-                <strong>💧 Humidity Insight</strong><br>
-
-                {% if city1.humidity is not none and city2.humidity is not none %}
-                    {% if city1.humidity > city2.humidity %}
-                        {{ city1.name }} has higher humidity.
-                    {% elif city2.humidity > city1.humidity %}
-                        {{ city2.name }} has higher humidity.
-                    {% else %}
-                        Both cities have the same humidity.
-                    {% endif %}
-                {% else %}
-                    Weather data unavailable for humidity comparison.
-                {% endif %}
-            </div>
-
-            <div class="insight">
-                <strong>💨 Wind Insight</strong><br>
-
-                {% if city1.wind is not none and city2.wind is not none %}
-                    {% if city1.wind > city2.wind %}
-                        {{ city1.name }} has higher wind speed.
-                    {% elif city2.wind > city1.wind %}
-                        {{ city2.name }} has higher wind speed.
-                    {% else %}
-                        Both cities have the same wind speed.
-                    {% endif %}
-                {% else %}
-                    Weather data unavailable for wind comparison.
-                {% endif %}
-            </div>
-
-            <div class="insight">
-                <strong>🏙️ Population Insight</strong><br>
-
-                {% if city1.population is not none and city2.population is not none %}
-                    {% if city1.population > city2.population %}
-                        {{ city1.name }} has a higher population.
-                    {% elif city2.population > city1.population %}
-                        {{ city2.name }} has a higher population.
-                    {% else %}
-                        Both cities have the same population.
-                    {% endif %}
-                {% else %}
-                    Population data unavailable.
-                {% endif %}
-            </div>
-
-        </div>
-    </section>
-
-    <section class="panel">
-        <h2>🌍 Geographical Information</h2>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Details</th>
-                        <th>{{ city1.name }}</th>
-                        <th>{{ city2.name }}</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>Latitude</td>
-                        <td>{{ city1.latitude }}</td>
-                        <td>{{ city2.latitude }}</td>
-                    </tr>
-
-                    <tr>
-                        <td>Longitude</td>
-                        <td>{{ city1.longitude }}</td>
-                        <td>{{ city2.longitude }}</td>
-                    </tr>
-
-                    <tr>
-                        <td>Timezone</td>
-                        <td>{{ city1.timezone or "Unavailable" }}</td>
-                        <td>{{ city2.timezone or "Unavailable" }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="panel">
-        <h2>📝 Overall Comparison Summary</h2>
-
-        <div class="summary">
-            This comparison provides information about
-            <strong>{{ city1.name }}</strong> and
-            <strong>{{ city2.name }}</strong>.
-
-            It includes weather conditions, population and geographical
-            information to help understand the differences between both cities.
-
-            Weather information is retrieved from the Open-Meteo API.
-            Population figures are based on Census 2011 data.
-        </div>
-    </section>
-
-    <div class="actions">
-        <a href="/" class="reset-btn">🔄 Compare Another Cities</a>
+<div id="homeView" class="view active">
+  <div class="hero"><div class="icon">🌆</div><h1>City Comparison Explorer</h1>
+  <p>Compare any two cities for education, job, tourism and living. Live weather, air quality, cost and smart verdict in one place.</p></div>
+
+  {% if error %}<div class="error">⚠️ {{ error }}</div>{% endif %}
+
+  <section class="panel">
+    <h2>🔍 Compare Two Cities</h2>
+    <p class="sub">Type any city name. Detailed education, job and tourism data is available for 18 major Indian cities.</p>
+    <form action="/compare" method="POST" class="search-form" id="compareForm">
+      <input type="text" name="city1" id="city1" list="cityList" placeholder="Enter first city, example Pune" value="{{ city_input1 or '' }}" required>
+      <button type="button" class="swap-btn" onclick="swapCities()">⇄</button>
+      <input type="text" name="city2" id="city2" list="cityList" placeholder="Enter second city, example Nagpur" value="{{ city_input2 or '' }}" required>
+      <button type="submit" class="compare-btn">Compare</button>
+      <datalist id="cityList">{% for c in cities %}<option value="{{ c|title }}">{% endfor %}</datalist>
+    </form>
+    <div class="popular">
+      <button onclick="quickCompare('Pune','Nagpur')">Pune vs Nagpur</button>
+      <button onclick="quickCompare('Mumbai','Delhi')">Mumbai vs Delhi</button>
+      <button onclick="quickCompare('Bengaluru','Hyderabad')">Bengaluru vs Hyderabad</button>
+      <button onclick="quickCompare('Jaipur','Goa')">Jaipur vs Goa</button>
+      <button onclick="quickCompare('Chennai','Kolkata')">Chennai vs Kolkata</button>
     </div>
+  </section>
 
-    {% endif %}
+  {% if city1 and city2 %}
+  <section class="city-grid">
+    {% for city in [city1, city2] %}
+    <div class="city-card">
+      <h3>📍 {{ city.name }}</h3>
+      <p class="country">{{ city.country }} ({{ city.country_code }}){% if city.info %} · {{ city.info.state }}{% endif %}</p>
+      <div class="weather-grid">
+        <div class="weather-item"><div class="label">🌡️ Temperature</div><div class="value">{{ city.temperature }} °C</div></div>
+        <div class="weather-item"><div class="label">🌡️ Feels Like</div><div class="value">{{ city.feels_like }} °C</div></div>
+        <div class="weather-item"><div class="label">🌤️ Condition</div><div class="value">{{ city.weather_description }}</div></div>
+        <div class="weather-item"><div class="label">😷 Air Quality (AQI)</div><div class="value">{{ city.aqi|int if city.aqi is not none else "Unavailable" }} {{ city.aqi_label }}</div></div>
+        <div class="weather-item"><div class="label">💧 Humidity</div><div class="value">{{ city.humidity }} %</div></div>
+        <div class="weather-item"><div class="label">💨 Wind Speed</div><div class="value">{{ city.wind }} km/h</div></div>
+        <div class="weather-item"><div class="label">🏙️ Population</div><div class="value">{{ "{:,}".format(city.population|int) if city.population is not none else "Unavailable" }}</div></div>
+        <div class="weather-item"><div class="label">🌅 Sunrise / 🌇 Sunset</div><div class="value">{{ city.sunrise or "--" }} / {{ city.sunset or "--" }}</div></div>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
 
-    <section class="panel">
-        <h2>✨ Website Features</h2>
-
-        <div class="feature-grid">
-
-            <div class="feature">
-                <strong>🌡️ Live Weather</strong>
-                Compare temperature, humidity, wind speed and weather conditions.
-            </div>
-
-            <div class="feature">
-                <strong>🏙️ Population Data</strong>
-                Understand population differences between cities.
-            </div>
-
-            <div class="feature">
-                <strong>📊 Visual Comparison</strong>
-                View city information through comparison tables and charts.
-            </div>
-
-            <div class="feature">
-                <strong>🌍 Geographic Details</strong>
-                Explore latitude, longitude and timezone information.
-            </div>
-
-            <div class="feature">
-                <strong>💡 Smart Insights</strong>
-                Get automatic comparisons and observations.
-            </div>
-
-            <div class="feature">
-                <strong>🔎 Easy Search</strong>
-                Compare two cities using a simple search interface.
-            </div>
-
-        </div>
-    </section>
-
-    <footer>
-        City Comparison Explorer | BCA Project
-    </footer>
-
+  <section class="panel">
+    <h2>🧭 Explore Modules</h2>
+    <p class="sub">Click a module, then click options inside it to go deeper.</p>
+    <div class="grid3">
+      <div class="box" onclick="navClick(1)"><div class="big">🎓</div><h3>Education</h3><p>Colleges, PG rent, student cost and safety inside.</p><p class="open-text">Open Education →</p></div>
+      <div class="box" onclick="navClick(2)"><div class="big">💼</div><h3>Job</h3><p>Companies, salary, house rent and metro inside.</p><p class="open-text">Open Job →</p></div>
+      <div class="box" onclick="navClick(3)"><div class="big">✈️</div><h3>Tourism</h3><p>Famous places, food, best time and budget inside.</p><p class="open-text">Open Tourism →</p></div>
+      <div class="box" onclick="navClick(4)"><div class="big">🏠</div><h3>Living</h3><p>Rent, monthly cost, safety and language inside.</p><p class="open-text">Open Living →</p></div>
+      <div class="box" onclick="navClick(5)"><div class="big">🌦️</div><h3>Weather</h3><p>Live weather, AQI, charts and insights inside.</p><p class="open-text">Open Weather →</p></div>
+      <div class="box" onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="big">🔍</div><h3>Any City Search</h3><p>Search any city in the world for live weather and AQI.</p><p class="open-text">Search Above ↑</p></div>
+    </div>
+  </section>
 </div>
+
+{% macro sub_boxes(items) %}
+<section class="panel">
+  <h2>📂 Options Inside</h2>
+  <p class="sub">Click any option to open its full page.</p>
+  <div class="grid2">
+    {% for view_id, icon, title, desc in items %}
+    <div class="box" onclick="openView('{{ view_id }}')">
+      <div class="big">{{ icon }}</div><h3>{{ title }}</h3><p>{{ desc }}</p><p class="open-text">Open {{ title }} →</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro module_page(view_id, icon, title, score_key, fields, subs) %}
+<div id="{{ view_id }}" class="view">
+  <button class="back-btn" onclick="navClick(0)">← Back to Compare</button>
+  {% if city1 and city2 and city1.info and city2.info %}
+    {% set s1 = city1.info[score_key] %}{% set s2 = city2.info[score_key] %}
+    <div class="verdict"><h2>{{ icon }} {{ title }} Verdict</h2>
+      <p>{% if s1 > s2 %}For {{ title|lower }}, <b>{{ city1.name }}</b> is better with {{ s1 }}/10, compared to {{ city2.name }} at {{ s2 }}/10.
+      {% elif s2 > s1 %}For {{ title|lower }}, <b>{{ city2.name }}</b> is better with {{ s2 }}/10, compared to {{ city1.name }} at {{ s1 }}/10.
+      {% else %}Both cities are equally good for {{ title|lower }} with {{ s1 }}/10.{% endif %}</p></div>
+    <section class="panel"><h2>{{ icon }} {{ title }} Score</h2><p class="sub">Score out of 10.</p>
+      <div class="score-row"><div class="score-label"><span>{{ city1.name }}</span><strong>{{ s1 }}/10</strong></div><div class="score-track"><div class="score-fill" style="width:{{ s1*10 }}%"></div></div></div>
+      <div class="score-row"><div class="score-label"><span>{{ city2.name }}</span><strong>{{ s2 }}/10</strong></div><div class="score-track"><div class="score-fill second" style="width:{{ s2*10 }}%"></div></div></div>
+    </section>
+    {{ sub_boxes(subs) }}
+    <section class="panel"><h2>📋 {{ title }} Comparison Table</h2><p class="sub">Costs are approximate.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Details</th><th>{{ city1.name }}</th><th>{{ city2.name }}</th></tr>
+        {% for label, key, suffix, is_money in fields %}
+        <tr><td>{{ label }}</td>
+        <td>{% if is_money %}Rs {{ "{:,}".format(city1.info[key]) }}{% else %}{{ city1.info[key] }}{% endif %}{{ suffix }}</td>
+        <td>{% if is_money %}Rs {{ "{:,}".format(city2.info[key]) }}{% else %}{{ city2.info[key] }}{% endif %}{{ suffix }}</td></tr>
+        {% endfor %}
+      </table></div>
+    </section>
+  {% elif city1 and city2 %}
+    <div class="empty"><div class="big">{{ icon }}</div><h2>Detailed Data Not Available</h2><p>{{ title }} data is available for 18 major Indian cities like Pune, Nagpur, Mumbai, Delhi, Bengaluru and Hyderabad.</p></div>
+  {% else %}
+    <div class="empty"><div class="big">{{ icon }}</div><h2>First Compare Two Cities</h2><p>Go to Compare page, enter two cities, then this {{ title }} page and its inside options will open with full details.</p></div>
+    {{ sub_boxes(subs) }}
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro sub_page(view_id, parent_id, parent_title, icon, title, fields, note) %}
+<div id="{{ view_id }}" class="view">
+  <button class="back-btn" onclick="openView('{{ parent_id }}')">← Back to {{ parent_title }}</button>
+  {% if city1 and city2 and city1.info and city2.info %}
+  <section class="panel"><h2>{{ icon }} {{ title }}</h2><p class="sub">{{ note }}</p></section>
+  <section class="city-grid">
+    {% for city in [city1, city2] %}
+    <div class="city-card"><h3>📍 {{ city.name }}</h3><p class="country">{{ city.info.state }} · {{ city.info.lang }}</p>
+      {% for label, key, suffix, is_money in fields %}
+      <div class="detail-line"><b>{{ label }}</b>{% if is_money %}Rs {{ "{:,}".format(city.info[key]) }}{% else %}{{ city.info[key] }}{% endif %}{{ suffix }}</div>
+      {% endfor %}
+      <div class="detail-line"><b>🌡️ Weather Right Now</b>{{ city.temperature }} °C, {{ city.weather_description }}, AQI {{ city.aqi|int if city.aqi is not none else "Unavailable" }} {{ city.aqi_label }}</div>
+    </div>
+    {% endfor %}
+  </section>
+  {% else %}
+  <div class="empty"><div class="big">{{ icon }}</div><h2>{{ title }}</h2><p>First compare two major Indian cities on the Compare page.<br>Then this page will show {{ city1.name if city1 else "both cities" }} details side by side.</p></div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{{ module_page("eduView","🎓","Education","edu",
+  [("🏫 Top Colleges","colleges","",false),("🛏️ PG / Hostel Rent","pg"," /month",true),("💰 Student Monthly Cost","student"," /month",true),("🗣️ Language","lang","",false),("🛡️ Safety Score","safety","/10",false),("🚇 Metro","metro","",false)],
+  [("eduColleges","🏫","Top Colleges","Best colleges and universities in both cities."),
+   ("eduPg","🛏️","PG and Fees","Hostel, PG rent and student living cost."),
+   ("eduCost","💰","Student Kharcha","Monthly expense of a student."),
+   ("eduSafety","🛡️","Safety","Safety, language and daily travel.")]) }}
+
+{{ module_page("jobView","💼","Job","job",
+  [("🏢 Top Companies / Sectors","companies","",false),("💵 Average Salary","salary","",false),("🏠 1BHK Rent","rent"," /month",true),("💰 Monthly Living Cost","cost"," /month",true),("🚇 Metro","metro","",false),("🗣️ Language","lang","",false)],
+  [("jobCompanies","🏢","Badi Company","Top companies and job sectors."),
+   ("jobSalary","💵","Salary","Average salary for freshers and experienced."),
+   ("jobRent","🏠","Ghar Kiraya","House rent and monthly living cost."),
+   ("jobMetro","🚇","Metro and Travel","Metro, crowd and daily travel.")]) }}
+
+{{ module_page("tourView","✈️","Tourism","tour",
+  [("📍 Famous Places","places","",false),("🍽️ Famous Food","food","",false),("📅 Best Time to Visit","best","",false),("💰 2-Day Trip Cost","trip","",true),("👥 Crowd","crowd","",false),("🛡️ Safety Score","safety","/10",false)],
+  [("tourPlaces","📍","Famous Jagah","Top places to visit in both cities."),
+   ("tourFood","🍽️","Famous Khana","Food you must try there."),
+   ("tourTime","📅","Best Time","Best season and crowd."),
+   ("tourBudget","💰","Trip Budget","2-day trip cost and safety.")]) }}
+
+{{ module_page("liveView","🏠","Living","live",
+  [("🏠 1BHK Rent","rent"," /month",true),("💰 Monthly Living Cost","cost"," /month",true),("🚇 Metro","metro","",false),("🛡️ Safety Score","safety","/10",false),("🗣️ Language","lang","",false),("👥 Crowd","crowd","",false)],
+  [("liveRent","🏠","Kiraya","1BHK rent in both cities."),
+   ("liveCost","💰","Mahine ka Kharcha","Total monthly living cost."),
+   ("liveSafety","🛡️","Safety","Safety score and crowd."),
+   ("liveLang","🗣️","Bhasha aur Log","Language, metro and daily life.")]) }}
+
+{{ sub_page("eduColleges","eduView","Education","🏫","Top Colleges",[("🏫 Top Colleges","colleges","",false),("🎓 Education Score","edu","/10",false)],"Best colleges and universities, side by side.") }}
+{{ sub_page("eduPg","eduView","Education","🛏️","PG and Fees",[("🛏️ PG / Hostel Rent","pg"," /month",true),("💰 Student Monthly Cost","student"," /month",true)],"Hostel and PG cost for students. College fees differ by course.") }}
+{{ sub_page("eduCost","eduView","Education","💰","Student Kharcha",[("💰 Student Monthly Cost","student"," /month",true),("🛏️ PG / Hostel Rent","pg"," /month",true),("🍽️ Famous Food","food","",false)],"Food, travel, PG and daily expense of a student.") }}
+{{ sub_page("eduSafety","eduView","Education","🛡️","Safety",[("🛡️ Safety Score","safety","/10",false),("🗣️ Language","lang","",false),("🚇 Metro","metro","",false)],"Safety and daily travel for students.") }}
+
+{{ sub_page("jobCompanies","jobView","Job","🏢","Badi Company",[("🏢 Top Companies / Sectors","companies","",false),("💼 Job Score","job","/10",false)],"Where the jobs are in both cities.") }}
+{{ sub_page("jobSalary","jobView","Job","💵","Salary",[("💵 Average Salary","salary","",false),("💼 Job Score","job","/10",false)],"Average salary range, approximate.") }}
+{{ sub_page("jobRent","jobView","Job","🏠","Ghar Kiraya",[("🏠 1BHK Rent","rent"," /month",true),("💰 Monthly Living Cost","cost"," /month",true)],"Rent plus total monthly cost.") }}
+{{ sub_page("jobMetro","jobView","Job","🚇","Metro and Travel",[("🚇 Metro","metro","",false),("👥 Crowd","crowd","",false),("🗣️ Language","lang","",false)],"Daily office travel comfort.") }}
+
+{{ sub_page("tourPlaces","tourView","Tourism","📍","Famous Jagah",[("📍 Famous Places","places","",false),("✈️ Tourism Score","tour","/10",false)],"Top places to visit.") }}
+{{ sub_page("tourFood","tourView","Tourism","🍽️","Famous Khana",[("🍽️ Famous Food","food","",false)],"Food you must try.") }}
+{{ sub_page("tourTime","tourView","Tourism","📅","Best Time",[("📅 Best Time to Visit","best","",false),("👥 Crowd","crowd","",false)],"Best season to plan your trip.") }}
+{{ sub_page("tourBudget","tourView","Tourism","💰","Trip Budget",[("💰 2-Day Trip Cost","trip","",true),("🛡️ Safety Score","safety","/10",false)],"Hotel, food and travel for 2 days, approximate.") }}
+
+{{ sub_page("liveRent","liveView","Living","🏠","Kiraya",[("🏠 1BHK Rent","rent"," /month",true)],"House rent comparison.") }}
+{{ sub_page("liveCost","liveView","Living","💰","Mahine ka Kharcha",[("💰 Monthly Living Cost","cost"," /month",true),("🏠 1BHK Rent","rent"," /month",true)],"Total monthly expense.") }}
+{{ sub_page("liveSafety","liveView","Living","🛡️","Safety",[("🛡️ Safety Score","safety","/10",false),("👥 Crowd","crowd","",false)],"Safety and crowd.") }}
+{{ sub_page("liveLang","liveView","Living","🗣️","Bhasha aur Log",[("🗣️ Language","lang","",false),("🚇 Metro","metro","",false),("🍽️ Famous Food","food","",false)],"Language and daily life.") }}
+
+<div id="weatherView" class="view">
+  <button class="back-btn" onclick="navClick(0)">← Back to Compare</button>
+  {% if city1 and city2 %}
+  <section class="panel"><h2>📊 Weather Comparison Table</h2><p class="sub">Live data difference.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Parameter</th><th>{{ city1.name }}</th><th>{{ city2.name }}</th><th>Difference</th></tr>
+      {% for item in comparison %}<tr><td>{{ item.parameter }}</td><td>{{ item.city1_value }} {{ item.unit }}</td><td>{{ item.city2_value }} {{ item.unit }}</td><td>{{ item.difference }} {{ item.unit }}</td></tr>{% endfor %}
+    </table></div>
+  </section>
+  <section class="panel"><h2>📈 Weather Charts</h2><p class="sub">Dark bar is {{ city1.name }}, light bar is {{ city2.name }}.</p>
+    <div class="chart-grid">
+      {% for title, icon, key, maxvalue, unit in [("Temperature","🌡️","temperature",50,"°C"),("Humidity","💧","humidity",100,"%"),("Wind Speed","💨","wind",60,"km/h")] %}
+      <div class="chart-card"><h3>{{ icon }} {{ title }}</h3>
+        {% if city1[key] is not none and city2[key] is not none %}
+        {% set h1 = [((city1[key]|float/maxvalue)*130),130]|min %}{% set h2 = [((city2[key]|float/maxvalue)*130),130]|min %}
+        <div class="bar-area">
+          <div class="bar-column"><div class="bar-value">{{ city1[key] }}{{ unit }}</div><div class="bar" style="height:{{ [h1,3]|max }}px"></div><div class="bar-name">{{ city1.name }}</div></div>
+          <div class="bar-column"><div class="bar-value">{{ city2[key] }}{{ unit }}</div><div class="bar second" style="height:{{ [h2,3]|max }}px"></div><div class="bar-name">{{ city2.name }}</div></div>
+        </div>{% else %}<p class="sub">Data unavailable.</p>{% endif %}
+      </div>{% endfor %}
+    </div>
+  </section>
+  <section class="panel"><h2>💡 Smart Insights</h2><p class="sub">Automatic observations from live data.</p>
+    <div class="grid2">{% for item in insights %}<div class="insight"><strong>{{ item.icon }} {{ item.title }}</strong><br>{{ item.text }}</div>{% endfor %}</div>
+  </section>
+  {% else %}
+  <div class="empty"><div class="big">🌦️</div><h2>First Compare Two Cities</h2><p>Weather, AQI, charts and insights will appear here after comparison.</p></div>
+  {% endif %}
+</div>
+
+<footer>🌆 City Comparison Explorer<br>Weather and AQI by Open-Meteo · City costs are approximate · BCA Project</footer>
+</div>
+
+<script>
+  function openView(id, btn){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    document.getElementById(id).classList.add("active");
+    if(btn){
+      document.querySelectorAll(".topbar button").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+    }
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  function navClick(i){ document.querySelectorAll(".topbar button")[i].click(); }
+  function swapCities(){
+    var a=document.getElementById("city1"), b=document.getElementById("city2");
+    var t=a.value; a.value=b.value; b.value=t;
+  }
+  function quickCompare(c1,c2){
+    document.getElementById("city1").value=c1;
+    document.getElementById("city2").value=c2;
+    document.getElementById("compareForm").submit();
+  }
+</script>
 </body>
 </html>
