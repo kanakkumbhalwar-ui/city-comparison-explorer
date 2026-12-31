@@ -7,16 +7,17 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Segoe UI',Arial,sans-serif;background:#f0fdf4;color:#1e293b}
-  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 22px;background:linear-gradient(120deg,rgba(20,83,45,.94),rgba(22,101,52,.88)),url("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600&q=80") center/cover no-repeat;box-shadow:0 2px 12px rgba(20,83,45,.25)}
-  .topbar .logo{color:#fff;font-size:20px;font-weight:bold;margin-right:18px}
-  .topbar button{background:transparent;color:#dcfce7;border:none;border-bottom:3px solid transparent;padding:10px 14px;font-size:15px;cursor:pointer;border-radius:8px 8px 0 0}
-  .topbar button:hover,.topbar button.active{background:rgba(255,255,255,.14);color:#fff;border-bottom:3px solid #86efac}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 22px;background:linear-gradient(120deg,rgba(20,83,45,.96),rgba(22,101,52,.92));box-shadow:0 3px 14px rgba(20,83,45,.35)}
+  .topbar .logo{color:#fff;font-size:24px;font-weight:bold;white-space:nowrap;margin-right:8px}
+  .topbar button{flex:1;min-width:118px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.40);padding:14px 8px;font-size:17px;font-weight:600;cursor:pointer;border-radius:25px;transition:.2s;white-space:nowrap}
+  .topbar button:hover{background:rgba(255,255,255,.30);transform:translateY(-2px)}
+  .topbar button.active{background:#fff;color:#166534;border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .container{max-width:1200px;margin:auto;padding:26px 22px}
   .view{display:none}.view.active{display:block}
-  .hero{color:#fff;padding:58px 40px;text-align:center;margin-bottom:28px;border-radius:16px;background:linear-gradient(120deg,rgba(20,83,45,.90),rgba(22,101,52,.78)),url("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600&q=80") center/cover no-repeat;box-shadow:0 8px 28px rgba(20,83,45,.25)}
-  .hero .icon{font-size:54px}
-  .hero h1{font-size:42px;margin:12px 0;letter-spacing:.5px}
-  .hero p{font-size:18px;color:#dcfce7;max-width:720px;margin:0 auto;line-height:1.6}
+  .hero{color:#fff;padding:70px 40px;text-align:center;margin-bottom:28px;border-radius:16px;background:linear-gradient(120deg,rgba(20,83,45,.42),rgba(22,101,52,.22)),url("https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1600&q=80") center/cover no-repeat;box-shadow:0 8px 28px rgba(20,83,45,.25)}
+  .hero .icon{font-size:54px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .hero h1{font-size:44px;margin:12px 0;letter-spacing:.5px;text-shadow:0 3px 14px rgba(0,0,0,.65)}
+  .hero p{font-size:19px;color:#fff;max-width:720px;margin:0 auto;line-height:1.6;text-shadow:0 2px 10px rgba(0,0,0,.65);font-weight:600}
   .panel{background:#fff;border:1px solid #dcfce7;border-radius:14px;box-shadow:0 4px 20px rgba(20,83,45,.07);padding:28px;margin-bottom:24px}
   .panel h2{font-size:27px;color:#14532d;margin-bottom:8px;border-left:4px solid #16a34a;padding-left:12px}
   .sub{color:#64748b;font-size:16px;margin-bottom:20px;line-height:1.6}
@@ -26,7 +27,6 @@
   .compare-btn{padding:16px 30px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
   .compare-btn:hover{background:#15803d}
   .swap-btn{width:48px;height:48px;border:1.5px solid #16a34a;border-radius:50%;background:#fff;color:#16a34a;font-size:20px;cursor:pointer}
-  .swap-btn:hover{background:#f0fdf4}
   .popular{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
   .popular button{background:#fff;border:1.5px solid #bbf7d0;border-radius:20px;color:#15803d;padding:9px 16px;cursor:pointer;font-size:14px;font-weight:600}
   .popular button:hover{background:#16a34a;color:#fff}
@@ -62,7 +62,6 @@
   .score-fill{height:100%;background:#16a34a;border-radius:10px}
   .score-fill.second{background:#4ade80}
   .back-btn{background:#14532d;color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:16px;cursor:pointer;margin-bottom:20px}
-  .back-btn:hover{background:#166534}
   .empty{background:#fff;border:1px solid #dcfce7;border-radius:14px;padding:45px 30px;text-align:center}
   .empty .big{font-size:55px;margin-bottom:15px}
   .empty h2{color:#14532d;margin-bottom:10px}
@@ -77,10 +76,10 @@
   .bar{width:60%;min-height:3px;background:#16a34a;border-radius:6px 6px 0 0}.bar.second{background:#4ade80}
   .bar-value{font-size:12px;margin-bottom:6px}.bar-name{font-size:12px;margin-top:8px;color:#64748b}
   footer{text-align:center;color:#94a3b8;padding:22px;font-size:14px;line-height:1.8}
-  @media(max-width:1000px){.chart-grid,.grid3{grid-template-columns:1fr}.city-grid,.grid2{grid-template-columns:1fr}}
+  @media(max-width:1000px){.chart-grid,.grid3{grid-template-columns:1fr}.city-grid,.grid2{grid-template-columns:1fr}.topbar .logo{width:100%;text-align:center}}
   @media(max-width:700px){
-    .topbar{padding:10px}.topbar .logo{width:100%;margin:0 0 6px}.topbar button{flex:1;padding:9px 3px;font-size:12px;white-space:nowrap}
-    .container{padding:14px}.hero{padding:34px 16px}.hero h1{font-size:28px}.hero p{font-size:15px}
+    .topbar{padding:10px}.topbar button{flex:1 1 30%;min-width:100px;padding:12px 4px;font-size:15px}
+    .container{padding:14px}.hero{padding:40px 16px}.hero h1{font-size:30px}.hero p{font-size:16px}
     .search-form{grid-template-columns:1fr}.swap-btn{margin:0 auto}.panel{padding:18px}
   }
 </style>
@@ -95,6 +94,10 @@
   <button onclick="openView('tourView',this)">✈️ Tourism</button>
   <button onclick="openView('liveView',this)">🏠 Living</button>
   <button onclick="openView('weatherView',this)">🌦️ Weather</button>
+  <button onclick="openView('healthView',this)">🏥 Health</button>
+  <button onclick="openView('transportView',this)">🚌 Transport</button>
+  <button onclick="openView('foodView',this)">🍽️ Food</button>
+  <button onclick="openView('costView',this)">💰 Cost</button>
 </div>
 
 <div class="container">
@@ -155,7 +158,10 @@
       <div class="box" onclick="navClick(3)"><div class="big">✈️</div><h3>Tourism</h3><p>Famous places, food, best time and budget inside.</p><p class="open-text">Open Tourism →</p></div>
       <div class="box" onclick="navClick(4)"><div class="big">🏠</div><h3>Living</h3><p>Rent, monthly cost, safety and language inside.</p><p class="open-text">Open Living →</p></div>
       <div class="box" onclick="navClick(5)"><div class="big">🌦️</div><h3>Weather</h3><p>Live weather, AQI, charts and insights inside.</p><p class="open-text">Open Weather →</p></div>
-      <div class="box" onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="big">🔍</div><h3>Any City Search</h3><p>Search any city in the world for live weather and AQI.</p><p class="open-text">Search Above ↑</p></div>
+      <div class="box" onclick="navClick(6)"><div class="big">🏥</div><h3>Health</h3><p>Air quality, safety, crowd and clean air inside.</p><p class="open-text">Open Health →</p></div>
+      <div class="box" onclick="navClick(7)"><div class="big">🚌</div><h3>Transport</h3><p>Metro, crowd and daily travel inside.</p><p class="open-text">Open Transport →</p></div>
+      <div class="box" onclick="navClick(8)"><div class="big">🍽️</div><h3>Food</h3><p>Famous food, best time and places inside.</p><p class="open-text">Open Food →</p></div>
+      <div class="box" onclick="navClick(9)"><div class="big">💰</div><h3>Cost</h3><p>Rent, PG, student cost and trip budget inside.</p><p class="open-text">Open Cost →</p></div>
     </div>
   </section>
 </div>
@@ -254,25 +260,73 @@
    ("liveSafety","🛡️","Safety","Safety score and crowd."),
    ("liveLang","🗣️","Bhasha aur Log","Language, metro and daily life.")]) }}
 
-{{ sub_page("eduColleges","eduView","Education","🏫","Top Colleges",[("🏫 Top Colleges","colleges","",false),("🎓 Education Score","edu","/10",false)],"Best colleges and universities, side by side.") }}
-{{ sub_page("eduPg","eduView","Education","🛏️","PG and Fees",[("🛏️ PG / Hostel Rent","pg"," /month",true),("💰 Student Monthly Cost","student"," /month",true)],"Hostel and PG cost for students. College fees differ by course.") }}
-{{ sub_page("eduCost","eduView","Education","💰","Student Kharcha",[("💰 Student Monthly Cost","student"," /month",true),("🛏️ PG / Hostel Rent","pg"," /month",true),("🍽️ Famous Food","food","",false)],"Food, travel, PG and daily expense of a student.") }}
-{{ sub_page("eduSafety","eduView","Education","🛡️","Safety",[("🛡️ Safety Score","safety","/10",false),("🗣️ Language","lang","",false),("🚇 Metro","metro","",false)],"Safety and daily travel for students.") }}
+{{ module_page("healthView","🏥","Health","safety",
+  [("🛡️ Safety Score","safety","/10",false),("🏠 Living Score","live","/10",false),("👥 Crowd","crowd","",false),("📅 Best Time","best","",false),("🍽️ Famous Food","food","",false)],
+  [("healthAir","😷","Hawa AQI","Live air quality of both cities."),
+   ("healthSafety","🛡️","Safety","Safety score and crowd."),
+   ("healthLive","🏠","Rehna Sahi Hai","Living score and monthly cost."),
+   ("healthFood","🍽️","Khana Pina","Famous food of both cities.")]) }}
 
-{{ sub_page("jobCompanies","jobView","Job","🏢","Badi Company",[("🏢 Top Companies / Sectors","companies","",false),("💼 Job Score","job","/10",false)],"Where the jobs are in both cities.") }}
-{{ sub_page("jobSalary","jobView","Job","💵","Salary",[("💵 Average Salary","salary","",false),("💼 Job Score","job","/10",false)],"Average salary range, approximate.") }}
-{{ sub_page("jobRent","jobView","Job","🏠","Ghar Kiraya",[("🏠 1BHK Rent","rent"," /month",true),("💰 Monthly Living Cost","cost"," /month",true)],"Rent plus total monthly cost.") }}
-{{ sub_page("jobMetro","jobView","Job","🚇","Metro and Travel",[("🚇 Metro","metro","",false),("👥 Crowd","crowd","",false),("🗣️ Language","lang","",false)],"Daily office travel comfort.") }}
+{{ module_page("transportView","🚌","Transport","live",
+  [("🚇 Metro","metro","",false),("👥 Crowd","crowd","",false),("🛡️ Safety Score","safety","/10",false),("💰 Monthly Living Cost","cost"," /month",true),("🗣️ Language","lang","",false)],
+  [("transMetro","🚇","Metro","Metro hai ya nahi."),
+   ("transCrowd","👥","Bheed","Crowd kitni hai."),
+   ("transSafety","🛡️","Travel Safety","Safety score."),
+   ("transCost","💰","Travel Kharcha","Monthly cost ke saath travel.")]) }}
+
+{{ module_page("foodView","🍽️","Food","tour",
+  [("🍽️ Famous Food","food","",false),("📍 Famous Places","places","",false),("📅 Best Time","best","",false),("💰 2-Day Trip Cost","trip","",true)],
+  [("foodFamous","🍽️","Famous Khana","Must try food."),
+   ("foodPlaces","📍","Khane ke Saath Ghumna","Famous places."),
+   ("foodTime","📅","Best Time","Best season."),
+   ("foodBudget","💰","Kharcha","Trip budget.")]) }}
+
+{{ module_page("costView","💰","Cost","live",
+  [("🏠 1BHK Rent","rent"," /month",true),("🛏️ PG / Hostel Rent","pg"," /month",true),("💰 Student Monthly Cost","student"," /month",true),("💰 Monthly Living Cost","cost"," /month",true),("✈️ 2-Day Trip Cost","trip","",true),("💵 Average Salary","salary","",false)],
+  [("costRent","🏠","Ghar Kiraya","1BHK rent."),
+   ("costPg","🛏️","PG Kiraya","Student PG rent."),
+   ("costMonthly","💰","Mahine ka Kharcha","Total monthly cost."),
+   ("costTrip","✈️","Trip Kharcha","2-day trip cost.")]) }}
+
+{{ sub_page("eduColleges","eduView","Education","🏫","Top Colleges",[("🏫 Top Colleges","colleges","",false),("🎓 Education Score","edu","/10",false)],"Best colleges and universities, side by side.") }}
+{{ sub_page("eduPg","eduView","Education","🛏️","PG and Fees",[("🛏️ PG / Hostel Rent","pg"," /month",true),("💰 Student Monthly Cost","student"," /month",true)],"Hostel and PG cost for students.") }}
+{{ sub_page("eduCost","eduView","Education","💰","Student Kharcha",[("💰 Student Monthly Cost","student"," /month",true),("🛏️ PG / Hostel Rent","pg"," /month",true),("🍽️ Famous Food","food","",false)],"Food, travel, PG and daily expense.") }}
+{{ sub_page("eduSafety","eduView","Education","🛡️","Safety",[("🛡️ Safety Score","safety","/10",false),("🗣️ Language","lang","",false),("🚇 Metro","metro","",false)],"Safety and daily travel.") }}
+
+{{ sub_page("jobCompanies","jobView","Job","🏢","Badi Company",[("🏢 Top Companies / Sectors","companies","",false),("💼 Job Score","job","/10",false)],"Where the jobs are.") }}
+{{ sub_page("jobSalary","jobView","Job","💵","Salary",[("💵 Average Salary","salary","",false),("💼 Job Score","job","/10",false)],"Average salary range.") }}
+{{ sub_page("jobRent","jobView","Job","🏠","Ghar Kiraya",[("🏠 1BHK Rent","rent"," /month",true),("💰 Monthly Living Cost","cost"," /month",true)],"Rent plus monthly cost.") }}
+{{ sub_page("jobMetro","jobView","Job","🚇","Metro and Travel",[("🚇 Metro","metro","",false),("👥 Crowd","crowd","",false),("🗣️ Language","lang","",false)],"Daily office travel.") }}
 
 {{ sub_page("tourPlaces","tourView","Tourism","📍","Famous Jagah",[("📍 Famous Places","places","",false),("✈️ Tourism Score","tour","/10",false)],"Top places to visit.") }}
 {{ sub_page("tourFood","tourView","Tourism","🍽️","Famous Khana",[("🍽️ Famous Food","food","",false)],"Food you must try.") }}
-{{ sub_page("tourTime","tourView","Tourism","📅","Best Time",[("📅 Best Time to Visit","best","",false),("👥 Crowd","crowd","",false)],"Best season to plan your trip.") }}
-{{ sub_page("tourBudget","tourView","Tourism","💰","Trip Budget",[("💰 2-Day Trip Cost","trip","",true),("🛡️ Safety Score","safety","/10",false)],"Hotel, food and travel for 2 days, approximate.") }}
+{{ sub_page("tourTime","tourView","Tourism","📅","Best Time",[("📅 Best Time to Visit","best","",false),("👥 Crowd","crowd","",false)],"Best season.") }}
+{{ sub_page("tourBudget","tourView","Tourism","💰","Trip Budget",[("💰 2-Day Trip Cost","trip","",true),("🛡️ Safety Score","safety","/10",false)],"2 days trip cost.") }}
 
-{{ sub_page("liveRent","liveView","Living","🏠","Kiraya",[("🏠 1BHK Rent","rent"," /month",true)],"House rent comparison.") }}
-{{ sub_page("liveCost","liveView","Living","💰","Mahine ka Kharcha",[("💰 Monthly Living Cost","cost"," /month",true),("🏠 1BHK Rent","rent"," /month",true)],"Total monthly expense.") }}
+{{ sub_page("liveRent","liveView","Living","🏠","Kiraya",[("🏠 1BHK Rent","rent"," /month",true)],"House rent.") }}
+{{ sub_page("liveCost","liveView","Living","💰","Mahine ka Kharcha",[("💰 Monthly Living Cost","cost"," /month",true),("🏠 1BHK Rent","rent"," /month",true)],"Monthly expense.") }}
 {{ sub_page("liveSafety","liveView","Living","🛡️","Safety",[("🛡️ Safety Score","safety","/10",false),("👥 Crowd","crowd","",false)],"Safety and crowd.") }}
 {{ sub_page("liveLang","liveView","Living","🗣️","Bhasha aur Log",[("🗣️ Language","lang","",false),("🚇 Metro","metro","",false),("🍽️ Famous Food","food","",false)],"Language and daily life.") }}
+
+{{ sub_page("healthAir","healthView","Health","😷","Hawa AQI",[("🛡️ Safety Score","safety","/10",false),("👥 Crowd","crowd","",false)],"Live AQI neeche weather me dikhega.") }}
+{{ sub_page("healthSafety","healthView","Health","🛡️","Safety",[("🛡️ Safety Score","safety","/10",false),("👥 Crowd","crowd","",false)],"Safety score.") }}
+{{ sub_page("healthLive","healthView","Health","🏠","Rehna Sahi Hai",[("🏠 Living Score","live","/10",false),("💰 Monthly Living Cost","cost"," /month",true)],"Living score.") }}
+{{ sub_page("healthFood","healthView","Health","🍽️","Khana Pina",[("🍽️ Famous Food","food","",false)],"Famous food.") }}
+
+{{ sub_page("transMetro","transportView","Transport","🚇","Metro",[("🚇 Metro","metro","",false)],"Metro hai ya nahi.") }}
+{{ sub_page("transCrowd","transportView","Transport","👥","Bheed",[("👥 Crowd","crowd","",false)],"Crowd kitni hai.") }}
+{{ sub_page("transSafety","transportView","Transport","🛡️","Travel Safety",[("🛡️ Safety Score","safety","/10",false)],"Safety score.") }}
+{{ sub_page("transCost","transportView","Transport","💰","Travel Kharcha",[("💰 Monthly Living Cost","cost"," /month",true),("🚇 Metro","metro","",false)],"Monthly cost.") }}
+
+{{ sub_page("foodFamous","foodView","Food","🍽️","Famous Khana",[("🍽️ Famous Food","food","",false)],"Must try food.") }}
+{{ sub_page("foodPlaces","foodView","Food","📍","Khane ke Saath Ghumna",[("📍 Famous Places","places","",false)],"Famous places.") }}
+{{ sub_page("foodTime","foodView","Food","📅","Best Time",[("📅 Best Time","best","",false),("👥 Crowd","crowd","",false)],"Best season.") }}
+{{ sub_page("foodBudget","foodView","Food","💰","Kharcha",[("💰 2-Day Trip Cost","trip","",true)],"Trip budget.") }}
+
+{{ sub_page("costRent","costView","Cost","🏠","Ghar Kiraya",[("🏠 1BHK Rent","rent"," /month",true)],"1BHK rent.") }}
+{{ sub_page("costPg","costView","Cost","🛏️","PG Kiraya",[("🛏️ PG / Hostel Rent","pg"," /month",true),("💰 Student Monthly Cost","student"," /month",true)],"PG rent.") }}
+{{ sub_page("costMonthly","costView","Cost","💰","Mahine ka Kharcha",[("💰 Monthly Living Cost","cost"," /month",true),("💵 Average Salary","salary","",false)],"Monthly cost.") }}
+{{ sub_page("costTrip","costView","Cost","✈️","Trip Kharcha",[("✈️ 2-Day Trip Cost","trip","",true)],"Trip cost.") }}
 
 <div id="weatherView" class="view">
   <button class="back-btn" onclick="navClick(0)">← Back to Compare</button>
